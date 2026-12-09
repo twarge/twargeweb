@@ -38,6 +38,30 @@ cleared, so a white document inside the device stays white. Use `--keep-white`
 to leave the surround alone, or `--white-fuzz` to change how much of the
 anti-aliased edge is taken (10% by default).
 
+## App pages come from the apps' READMEs
+
+An app's page is its repository's `README.md`. For an app with a `repo` in
+`source/_data/apps.yml`, change the README rather than
+`source/<app>/index.md`, then run
+
+    scripts/harvest-readmes.py
+
+It reads each README at the app's `ref` in apps.yml (`main` if there is none),
+from the repositories in the folder that holds this one, and writes
+`source/<app>/index.md` and the screenshots the page uses. Name apps to harvest
+only those; add `--ref` to read another branch everywhere, or `--dry-run` to see
+what would change. Commit what it writes: the site is built on GitHub, which
+has no copy of the app repositories.
+
+A README opens with `# <App name>` and has no front matter or Liquid: the
+script adds them, and the app icon. Screenshots are in `docs/screenshots/`, as
+a `<picture>` with a dark `<source>` where there is a dark version. Links to
+twarge.com are absolute, so they work on GitHub, and other links into the
+repository are absolute GitHub URLs. Site-only HTML, CSS or JavaScript goes in
+`docs/site/<name>.html`, with a line `<!-- site: docs/site/<name>.html -->`
+where it belongs. The home page, privacy and snapscan pages have no app
+repository and are written here.
+
 ## License
 
 Copyright 2026 Twarge LLC. Licensed under the Apache License, Version 2.0; see
