@@ -40,14 +40,14 @@ anti-aliased edge is taken (10% by default).
 
 ## App pages come from the apps' READMEs
 
-An app's page is its repository's `README.md`. For an app with a `repo` in
-`source/_data/apps.yml`, change the README rather than
+An app's page is its repository's `README.md`. For an app listed in
+`source/_data/readmes.yml`, change the README rather than
 `source/<app>/index.md`, then run
 
     scripts/harvest-readmes.py
 
-It reads each README at the app's `ref` in apps.yml (`main` if there is none),
-from the repositories in the folder that holds this one, and writes
+It reads each README at the app's `ref` in readmes.yml (`main` if there is
+none), from the repositories in the folder that holds this one, and writes
 `source/<app>/index.md` and the screenshots the page uses. Name apps to harvest
 only those; add `--ref` to read another branch everywhere, or `--dry-run` to see
 what would change. Commit what it writes: the site is built on GitHub, which

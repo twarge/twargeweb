@@ -1,0 +1,35 @@
+# Where each app's page comes from. scripts/harvest-readmes.py builds
+# source/<slug>/index.md from README.md in the app's repository: the folder
+# <repo> (the slug if there is no repo) beside twargeweb's checkout, at <ref>
+# (main if there is no ref). Drop a ref once its branch is merged into main.
+- slug: typeset
+  ref: claude/screenshots-7303d6
+- slug: calcium
+  ref: claude/screenshots-c5e855
+- slug: zephyr
+  ref: claude/screenshots-e2c6fd
+- slug: horizontal
+  ref: claude/screenshots-b3d0f5
+- slug: stairstep
+  ref: claude/screenshots-51606f
+- slug: geomagnetic
+  ref: claude/screenshots-a2439d
+- slug: dexef
+  ref: claude/screenshots-dab44a
+- slug: highdef
+  repo: hidef
+  ref: claude/screenshots-e7b056
+- slug: cendatur
+  ref: claude/screenshots-d18011
+- slug: samundra
+  ref: claude/screenshots-18be22
+- slug: profiler
+  ref: claude/screenshots-712cb0
+- slug: sangam
+  ref: claude/screenshots-38b6f5
+- slug: tula
+  ref: claude/screenshots-9adcbe
+- slug: wye
+  ref: screenshots
+- slug: dimensional
+  ref: claude/screenshots-922747

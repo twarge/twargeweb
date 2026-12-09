@@ -4,9 +4,8 @@
     scripts/harvest-readmes.py [app ...] [--ref REF] [--repos DIR] [--dry-run]
 
 Each app's README.md is its page on twarge.com. For every app in
-source/_data/apps.yml that names a `repo`, this script reads README.md and the
-files it uses from that repository at a git ref, and writes
-source/<slug>/index.md:
+source/_data/readmes.yml, this script reads README.md and the files it uses
+from the app's repository at a git ref, and writes source/<slug>/index.md:
 
 - front matter (the layout, and the title from the README's `# Title`), and
   the app-icon include after that heading;
@@ -17,10 +16,10 @@ source/<slug>/index.md:
 - each `<!-- site: docs/site/<name>.html -->` line replaced by that file, for
   site-only HTML, CSS and JavaScript that GitHub would strip.
 
-The README convention is the reverse of this. The ref is `--ref` if given,
-otherwise the app's `ref` in apps.yml, otherwise `main`. Repositories are
-looked up by name in the folder that holds twargeweb's own checkout, or in
---repos. The script reads committed files only (never a working tree), and it
+The README convention is the reverse of this. The repository is the app's
+`repo` in readmes.yml, or its slug, looked up in the folder that holds
+twargeweb's own checkout (or in --repos). The ref is `--ref` if given,
+otherwise the app's `ref`, otherwise `main`. The script reads committed files only (never a working tree), and it
 never writes to an app's repository.
 
 Screenshots in source/<slug>/ that the new page no longer uses are deleted;
@@ -44,11 +43,11 @@ class HarvestError(Exception):
     pass
 
 
-# --- source/_data/apps.yml --------------------------------------------------
+# --- source/_data/readmes.yml -----------------------------------------------
 
 def read_apps(path: Path) -> list:
-    """Reads apps.yml, a flat YAML list of maps with one-line values: all the
-    YAML it uses, so the script needs nothing beyond the standard library."""
+    """Reads readmes.yml, a flat YAML list of maps with one-line values: all
+    the YAML it uses, so the script needs nothing beyond the standard library."""
     apps = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
@@ -205,7 +204,7 @@ def front_matter(title: str, snapshot: Snapshot) -> str:
 
 def harvest(app: dict, repos: Path, source: Path, ref_override, dry_run: bool) -> list:
     slug = app["slug"]
-    snapshot = Snapshot(repos / app["repo"], ref_override or app.get("ref") or "main")
+    snapshot = Snapshot(repos / app.get("repo", slug), ref_override or app.get("ref") or "main")
     try:
         readme = snapshot.read("README.md").decode()
     except FileNotFoundError:
@@ -223,8 +222,6 @@ def harvest(app: dict, repos: Path, source: Path, ref_override, dry_run: bool) -
 
     folder = source / slug
     report = []
-    if app.get("name") and app["name"] != title:
-        report.append(f"note: the README's title {title!r} is not apps.yml's name {app['name']!r}")
     index = folder / "index.md"
     if not index.exists() or index.read_text() != page:
         report.append(("would write " if dry_run else "wrote ") + str(index.relative_to(source.parent)))
@@ -259,9 +256,9 @@ def default_repos() -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("apps", nargs="*", metavar="app",
-                        help="slugs to harvest (default: every app in apps.yml with a repo)")
+                        help="slugs to harvest (default: every app in readmes.yml)")
     parser.add_argument("--ref", help="the git ref to read in every repository, "
-                        "instead of each app's `ref` in apps.yml or main")
+                        "instead of each app's `ref` in readmes.yml or main")
     parser.add_argument("--repos", type=Path, help="the folder holding the app repositories "
                         "(default: the one holding twargeweb)")
     parser.add_argument("--source", type=Path, default=ROOT / "source",
@@ -270,13 +267,15 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        apps = [app for app in read_apps(args.source / "_data" / "apps.yml") if app.get("repo")]
+        apps = read_apps(args.source / "_data" / "readmes.yml")
+        if any("slug" not in app for app in apps):
+            raise HarvestError("every app in readmes.yml needs a slug")
     except (HarvestError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     unknown = set(args.apps) - {app["slug"] for app in apps}
     if unknown:
-        print(f"error: no app with a repo in apps.yml for: {', '.join(sorted(unknown))}",
+        print(f"error: not in readmes.yml: {', '.join(sorted(unknown))}",
               file=sys.stderr)
         return 1
     repos = (args.repos or default_repos()).expanduser().resolve()
