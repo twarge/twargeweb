@@ -2,3 +2,4 @@
 docs/
 public
 __pycache__
+.claude/worktrees/

@@ -117,8 +117,47 @@
         format("woff2");
 }
 
+/** Colors **/
+
+/* Every color the site uses is here, once for each appearance. The browser
+   picks the set from prefers-color-scheme, so dark mode needs no JavaScript;
+   images do the same with <picture> and a dark <source>. */
+
+:root {
+    color-scheme: light dark;
+
+    --surround: #071a33;
+    --card: #fff;
+    --card-border: #fff;
+    --card-shadow: #000;
+    --text: #000;
+    --link: #318c18;
+    --nav-text: #fff;
+    --nav-muted: #aebbcf;
+    --nav-hover: #9aef3f;
+    --nav-selected: #45912b;
+    --quote-background: #edd;
+    --quote-border: #b00;
+    --code-background: #f2f3f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --card: #1b2230;
+        --card-border: #34405a;
+        --text: #e9ecf1;
+        --link: #9aef3f;
+        --nav-text: #d9dee7;
+        --nav-muted: #96a2b4;
+        --quote-background: #3a1818;
+        --quote-border: #e05a5a;
+        --code-background: #121823;
+    }
+}
+
 body {
-    background: #071a33;
+    background: var(--surround);
+    color: var(--text);
     text-align: start;
     font-family: "Libertinus Sans", Times, Arial, sans-serif;
     font-size: 1em;
@@ -175,11 +214,19 @@ li {
 
 blockquote {
     padding: 1em;
-    background: #edd;
+    background: var(--quote-background);
     border-radius: 1em;
-    border-color: #b00;
+    border-color: var(--quote-border);
     border-style: solid;
     border-width: medium;
+}
+
+pre {
+    background: var(--code-background);
+    border-radius: 0.6em;
+    padding: 0.8em 1em;
+    overflow-x: auto;
+    line-height: 1.4;
 }
 
 a {
@@ -198,21 +245,21 @@ img {
 /** CONTENT **/
 
 main {
-    background-color: #fff;
+    background-color: var(--card);
     margin-right: 11em;
     padding: 0 1.2em;
 
-    border-color: white;
+    border-color: var(--card-border);
     border-style: solid;
     border-width: medium;
 
     border-radius: 2em;
-    box-shadow: 0.2em 0.2em 0.6em #000;
+    box-shadow: 0.2em 0.2em 0.6em var(--card-shadow);
 }
 
 main a:link,
 main a:visited {
-    color: #318c18;
+    color: var(--link);
 }
 
 main div,
@@ -248,7 +295,7 @@ nav,
 nav a,
 footer,
 footer a {
-    color: white;
+    color: var(--nav-text);
 }
 
 nav a,
@@ -260,7 +307,7 @@ nav a:hover,
 nav a:focus,
 footer a:hover,
 footer a:focus {
-    color: #9aef3f;
+    color: var(--nav-hover);
     text-shadow: 0px 0px 2px black;
 }
 
@@ -281,12 +328,74 @@ nav i {
 
 nav .selected,
 footer .selected {
-    background-color: #45912b;
+    background-color: var(--nav-selected);
     box-shadow: 0em 0em 0.6em #000;
 }
 
 .logo-image {
     box-shadow: none;
+}
+
+/* The sidebar's apps: a column of icons, each with its name and a few words
+   about it beside it. */
+
+nav .app-list li {
+    margin: 0 0 0.5em 0;
+}
+
+nav .app-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+}
+
+nav .app-list a:hover,
+nav .app-list a:focus {
+    text-decoration: none;
+}
+
+nav .app-list img {
+    flex: none;
+    width: 2.5em;
+    height: 2.5em;
+    transition: transform 0.15s ease-out;
+}
+
+nav .app-list a:hover img,
+nav .app-list a:focus-visible img {
+    transform: scale(1.1);
+}
+
+nav .app-list a[aria-current="page"] img {
+    outline: 2px solid var(--nav-hover);
+    outline-offset: 2px;
+    border-radius: 24%;
+}
+
+nav .app-list .app-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* wrap, rather than run past the window's edge */
+    line-height: 1.15;
+}
+
+nav .app-list .app-about {
+    font-size: 0.8em;
+    font-weight: normal;
+    color: var(--nav-muted);
+}
+
+/* The app icon under a page's title, light or dark by <picture>. */
+
+.app-icon {
+    text-align: center;
+    margin: 0.5em 0 0 0;
+}
+
+main .app-icon img {
+    display: inline-block;
+    width: 8em;
+    height: auto;
 }
 
 .appstore-badge {
@@ -343,43 +452,6 @@ th {
     text-align: start;
 }
 
-/** Dark Mode **/
-
-@media (prefers-color-scheme: dark) {
-    body {
-        background: #071a33;
-    }
-    nav,
-    nav a,
-    footer,
-    footer a {
-        color: #cccccc;
-    }
-    nav a:hover,
-    nav a:focus,
-    footer a:hover,
-    footer a:focus {
-        color: #aaa;
-        background-color: inherit;
-        text-shadow: 0px 0px 2px black;
-    }
-    main {
-        background-color: #222;
-        color: #f7f7f7;
-        border-color: #cccccc;
-    }
-    main img {
-        box-shadow: none;
-    }
-    main a:link,
-    main a:visited {
-        color: #9aef3f;
-    }
-    blockquote {
-        background: #300;
-    }
-}
-
 /** Mobile **/
 
 @media screen and (max-width: 768px) {
@@ -414,6 +486,9 @@ th {
         margin-left: 0;
         margin-right: 0;
     }
+    main .app-icon img {
+        width: 6em;
+    }
     div#lookright {
         display: none;
     }
@@ -435,6 +510,10 @@ th {
 
     #menulist {
         display: none;
+    }
+    nav .app-list img {
+        width: 2em;
+        height: 2em;
     }
     #hamburger {
         display: inline;

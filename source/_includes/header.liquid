@@ -14,22 +14,18 @@
 <div id="menulist">
 
 <i>Free software tools</i>
-<ul>
-<li><a href="/typeset">Typeset</a></li>
-<li><a href="/calcium">Calcium</a></li>
-<li><a href="/zephyr">Zephyr</a></li>
-<li><a href="/horizontal">Horizontal</a></li>
-<li><a href="/stairstep">Stairstep</a></li>
-<li><a href="/geomagnetic">Geomagnetic</a></li>
-<li><a href="/dexef">DeXeF</a></li>
-<li><a href="/highdef">HighDeF</a></li>
-<li><a href="/cendatur">Cendatur</a></li>
-<li><a href="/samundra">Samundra</a></li>
-<li><a href="/profiler">Profiler</a></li>
-<li><a href="/sangam">Sangam</a></li>
-<li><a href="/tula">Tula</a></li>
-<li><a href="/wye">Wye</a></li>
-</ul>
+<ul class="app-list">
+{% for app in site.data.apps %}<li><a href="/{{ app.slug }}/"{% if page.file.parent == app.slug %} aria-current="page"{% endif %}>
+<picture>
+<source srcset="/{{ app.slug }}/icon-dark.avif" media="(prefers-color-scheme: dark)">
+<img src="/{{ app.slug }}/icon.avif" alt="" width="40" height="40">
+</picture>
+<span class="app-text">
+<span class="app-name">{{ app.name }}</span>
+<span class="app-about">{{ app.about }}</span>
+</span>
+</a></li>
+{% endfor %}</ul>
 
 <!--
 <i>Contact</i>

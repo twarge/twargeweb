@@ -5,6 +5,8 @@ title: Zephyr
 
 # Zephyr
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/zephyr-for-zulip/id6799832919?mt=12">
     <img class="appstore-badge" alt="Download Zephyr on the App Store" src="/img/app-store-badge.svg">

@@ -1,0 +1,48 @@
+# The apps in the sidebar, top to bottom: the page's folder, the app's name,
+# and a few words under the name. Each page has icon.avif and icon-dark.avif
+# beside it (made by scripts/export-app-icons.py).
+- slug: typeset
+  name: Typeset
+  about: Typst editor
+- slug: calcium
+  name: Calcium
+  about: Text calculator
+- slug: zephyr
+  name: Zephyr
+  about: Zulip client
+- slug: horizontal
+  name: Horizontal
+  about: PCB design
+- slug: stairstep
+  name: Stairstep
+  about: STEP viewer
+- slug: geomagnetic
+  name: Geomagnetic
+  about: Observatory data
+- slug: dexef
+  name: DeXeF
+  about: DXF viewer
+- slug: highdef
+  name: HighDeF
+  about: HDF5 viewer
+- slug: cendatur
+  name: Cendatur
+  about: Scans to PDF
+- slug: samundra
+  name: Samundra
+  about: Spectrometer
+- slug: profiler
+  name: Profiler
+  about: Beam profiler
+- slug: sangam
+  name: Sangam
+  about: Jitsi meetings
+- slug: tula
+  name: Tula
+  about: ERPNext client
+- slug: wye
+  name: Wye
+  about: Git client
+- slug: dimensional
+  name: Dimensional
+  about: 3D CAD

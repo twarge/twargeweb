@@ -5,6 +5,8 @@ title: Tula
 
 # Tula
 
+{% include "app-icon.liquid" %}
+
 Tula is a Mac, iPad, and iPhone client for [ERPNext](https://erpnext.com). It reads the server's API directly and draws every screen with native controls; there is no web view anywhere in the app. The name is Sanskrit for a balance scale.
 
 ERPNext's own web interface, Desk, is not built screen by screen. It is a generic renderer: each document type describes its own fields, layout, and list columns, and each report describes its own columns. Tula reads the same metadata and renders it the same way, so custom fields, custom document types, and reports added on the server appear in the app without an update.

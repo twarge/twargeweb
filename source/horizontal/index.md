@@ -5,6 +5,8 @@ title: Horizontal
 
 # Horizontal
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/horizontal-pcb/id6781505835?mt=12">
     <img class="appstore-badge" alt="Download Horizontal on the App Store" src="/img/app-store-badge.svg">

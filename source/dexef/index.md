@@ -5,6 +5,8 @@ title: DeXeF
 
 # DeXeF
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/dexef/id6781488401?mt=12">
     <img class="appstore-badge" alt="Download DeXeF on the App Store" src="/img/app-store-badge.svg">

@@ -5,6 +5,8 @@ title: Cendatur
 
 # Cendatur
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/id6796118741?mt=12">
     <img class="appstore-badge" alt="Download Cendatur on the App Store" src="/img/app-store-badge.svg">

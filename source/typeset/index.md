@@ -5,6 +5,8 @@ title: Typeset
 
 # Typeset
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/typeset-typst/id6781494180?mt=12">
     <img class="appstore-badge" alt="Download Typeset on the App Store" src="/img/app-store-badge.svg">

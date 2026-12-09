@@ -5,6 +5,8 @@ title: Sangam
 
 # Sangam
 
+{% include "app-icon.liquid" %}
+
 Sangam is a Mac, iPad, and iPhone client for [Jitsi](https://jitsi.org) meetings. It speaks to a Jitsi server directly — XMPP signaling and WebRTC media, written in Swift — rather than loading the Jitsi Meet web app inside a web view. The video fills the window and the controls are a native toolbar along the bottom.
 
 ![Sangam on macOS](/{{page.file.parent}}/Sangam-macOS.avif)

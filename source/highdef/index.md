@@ -5,6 +5,8 @@ title: HighDeF
 
 # HighDeF
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/highdef/id6781456671?mt=12">
     <img class="appstore-badge" alt="Download HighDeF on the App Store" src="/img/app-store-badge.svg">

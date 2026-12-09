@@ -5,6 +5,8 @@ title: Wye
 
 # Wye
 
+{% include "app-icon.liquid" %}
+
 Wye is a git client for Mac, iPad, and iPhone. It shows a repository's history as a graph, stages and commits changes down to single lines, and fetches, pulls, and pushes over HTTPS and SSH. It is free and open source.
 
 ![Wye on macOS: the history graph beside a commit and its diff](/{{page.file.parent}}/Wye-macOS.avif)

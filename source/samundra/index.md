@@ -5,6 +5,8 @@ title: Samundra
 
 # Samundra
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/samundra/id6800133831?mt=12">
     <img class="appstore-badge" alt="Download Samundra on the App Store" src="/img/app-store-badge.svg">

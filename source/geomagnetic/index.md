@@ -5,6 +5,8 @@ title: Geomagnetic
 
 # Geomagnetic
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/geomagnetic-observatory/id6783194320?mt=12">
     <img class="appstore-badge" alt="Download Geomagnetic on the App Store" src="/img/app-store-badge.svg">

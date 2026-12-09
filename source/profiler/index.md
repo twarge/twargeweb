@@ -5,6 +5,8 @@ title: Profiler
 
 # Profiler
 
+{% include "app-icon.liquid" %}
+
 Profiler is a laser beam profiler for macOS and iPadOS that uses any PTP webcam as the sensor. Connect a camera and the window shows the live beam with horizontal and vertical profiles, ISO 11146 second-moment widths, centroid, ellipticity and azimuth. It is free and open source.
 
 ![Profiler on macOS](/{{page.file.parent}}/Profiler-macOS.avif)

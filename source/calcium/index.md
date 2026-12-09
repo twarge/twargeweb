@@ -5,6 +5,8 @@ title: Calcium
 
 # Calcium
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/calcium-text-calculator/id6795935652?mt=12">
     <img class="appstore-badge" alt="Download Calcium on the App Store" src="/img/app-store-badge.svg">
@@ -121,6 +123,36 @@ title: Calcium
   .calcium-frame .loading {
     position: absolute; inset: 0; display: grid; place-items: center;
     color: #86868b; font: 13px ui-monospace, monospace;
+  }
+
+  /* The same window as the Mac draws it in dark mode. */
+  @media (prefers-color-scheme: dark) {
+    .calcium-window {
+      background: #1e1e1e;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    .calcium-titlebar {
+      background: linear-gradient(#333333, #2b2b2b);
+      border-bottom-color: rgba(0, 0, 0, 0.6);
+    }
+    .calcium-titlebar .doc-title { color: #a1a1a6; }
+    .calcium-frame .backdrop { color: #e5e5e7; }
+    .calcium-frame .backdrop a { color: #4da3ff; }
+    .calcium-frame .backdrop .dim { color: #8e8e93; }
+    .calcium-frame textarea { caret-color: #e5e5e7; }
+    .calcium-frame .prose,
+    .calcium-frame .raw,
+    .calcium-frame .answer,
+    .calcium-frame .tok-op,
+    .calcium-frame .loading { color: #98989d; }
+    .calcium-frame .comment { color: #8fa6bd; }
+    .calcium-frame .error   { color: #ff6961; }
+    .calcium-frame .tok-num { color: #4da3ff; }
+    .calcium-frame .tok-str { color: #e0b15a; }
+    .calcium-frame .tok-kw,
+    .calcium-frame .tok-dir { color: #c38bff; }
+    .calcium-frame .tok-fn  { color: #ff6fb0; }
+    .calcium-frame .tok-def { color: #3fc9b8; }
   }
 </style>
 

@@ -118,11 +118,16 @@ def require_magick() -> str:
     return magick
 
 
+def is_app_icon(path: Path) -> bool:
+    """The page's app icon (icon.avif, icon-dark.avif), which is not a screenshot."""
+    return path.stem.lower() in {"icon", "icon-dark"}
+
+
 def screenshot_sources(input_dir: Path) -> list[Path]:
     return sorted(
         path
         for path in input_dir.glob("*/*")
-        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS and not is_app_icon(path)
     )
 
 

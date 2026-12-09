@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cobalt",
+      "runtimeExecutable": "cobalt",
+      "runtimeArgs": ["serve", "--port", "1024"],
+      "port": 1024
+    }
+  ]
+}

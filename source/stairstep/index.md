@@ -5,6 +5,8 @@ title: Stairstep
 
 # Stairstep
 
+{% include "app-icon.liquid" %}
+
 <p style="text-align:center;">
   <a href="https://apps.apple.com/us/app/Stairstep/id6781493653?mt=12">
     <img class="appstore-badge" alt="Download Stairstep on the App Store" src="/img/app-store-badge.svg">
