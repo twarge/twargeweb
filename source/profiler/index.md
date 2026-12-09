@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in profiler at main (702a770). Change the README, not this page.
 layout: default.liquid
 title: Profiler
 ---
@@ -7,37 +8,38 @@ title: Profiler
 
 {% include "app-icon.liquid" %}
 
-Profiler is a laser beam profiler for macOS and iPadOS that uses any PTP webcam as the sensor. Connect a camera and the window shows the live beam with horizontal and vertical profiles, ISO 11146 second-moment widths, centroid, ellipticity and azimuth. It is free and open source.
+Profiler turns a camera into a laser beam profiler on the Mac, iPad and iPhone. It shows the live beam with its horizontal and vertical profiles, and measures ISO 11146 widths, centroid, ellipticity and angle.
 
-![Profiler on macOS](/{{page.file.parent}}/Profiler-macOS.avif)
-
-Inputs are on the left, measurements on the right. The horizontal profile sits above the image and the vertical profile beside it, sharing the image's extent and one amplitude scale.
-
-Tested with a Sony α7C, but should work with any camera that provides a video source, PTP or UVC.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/profiler/Profiler-macOS-dark.avif">
+  <img src="/profiler/Profiler-macOS.avif" alt="Profiler on macOS: settings on the left, the beam and its profiles with two time series below, and the measurements on the right">
+</picture>
 
 ## Features
 
-- ISO 11146 D4σ widths — horizontal, vertical, principal-axis major and minor — with centroid, ellipticity, and azimuth in lab convention
-- Three sources: Sony PC Remote over PTP with full ISO and shutter control, USB Streaming (UVC) at 1080p, and a synthetic beam with known ground truth shown alongside the measurement
-- Auto-gain servo holds the peak at a target fraction of full scale, correcting immediately on saturation and walking up gently when under-exposed
-- Saturation, clipped-pixel fraction, and background mean and σ reported every frame, with a warning over the image when clipping invalidates the measurement
-- Dark-frame subtraction over 16 averaged frames; noise threshold and aperture factor sized per ISO 11146-1 and converged on the centroid
-- Levenberg–Marquardt Gaussian fit on each marginal profile with interpolated FWHM
-- Time-series plots of any metric, over a history window of 10 seconds to 10 minutes
-- Nine colormaps including Turbo and Viridis, logarithmic scale, display gain, 1/e² ellipse with major-axis tick, and centroid crosshair
-- µm/pixel calibration, with a one-click bare-sensor pitch for a lens-free α7C
-- Per-channel analysis — green has twice the sampling density of red or blue on a Bayer sensor, so pick the channel matching your wavelength
-- Share exports the beam image as PNG, both profiles as CSV, and the metrics as JSON; the image and either profile chart also drag straight out of the window
-- Settings are stored per camera, keyed to the device, because µm/pixel describes the optical setup rather than a global preference
+- ISO 11146 D4σ widths (horizontal, vertical, major and minor), centroid, ellipticity and azimuth, with a Gaussian fit and FWHM for each profile
+- Sources: a Sony camera over PC Remote (PTP) with ISO control, any USB video (UVC) camera, or a synthetic beam with known ground truth
+- An auto-gain servo that holds the peak at a target fraction of full scale, with saturation, clipping and background reported every frame
+- Dark-frame subtraction, and a noise threshold and integration aperture set per ISO 11146-1
+- Time-series plots of any metric, over 10 seconds to 10 minutes
+- Nine colormaps, logarithmic scale, display gain, the 1/e² ellipse and a centroid crosshair
+- µm/pixel from the camera's sensor, for Sony bodies it recognises, or from a lens-free sensor's width
+- Analysis of one colour channel: on a Bayer sensor, green has twice the samples of red or blue
+- One window per camera, so several cameras measure at once, each with settings of its own
+- Publish a window on the local network, optionally behind a passcode, to watch it from another Mac, an iPad, an iPhone or a Vision Pro
+- Share or drag out the beam image as PNG, the profiles as CSV and the metrics as JSON
 
-![Profiler on iPadOS](/{{page.file.parent}}/Profiler-iPad.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/profiler/Profiler-iPad-dark.avif">
+  <img src="/profiler/Profiler-iPad.avif" alt="Profiler on iPadOS: the beam and its profiles with three time series below, and the measurements beside them">
+</picture>
 
 ## Requirements
 
-macOS 14 or later, or iPadOS 17 or later. A Sony α7C connected by USB in PC Remote or USB Streaming mode, or any UVC camera. No vendor SDK or driver is needed — the app speaks PTP through Apple's `ImageCaptureCore` pass-through API.
+macOS 27, iPadOS 27 or iOS 27, and a camera on USB: a Sony body in PC Remote or USB Streaming mode, or any UVC camera. No vendor SDK or driver is needed. Tested with a Sony α7C. On visionOS 27, Profiler shows a window published from another device, or the synthetic beam.
 
-On macOS, set Image Capture's *Connecting this camera opens:* to **No application** and quit Photos first. PTP allows one session per device, so anything else holding the camera blocks Profiler.
+On the Mac, set Image Capture's *Connecting this camera opens:* to **No application** and quit Photos: PTP allows one session per camera.
 
 ## Support
 
-Profiler is free and open source under the Apache 2.0 licence. Please discuss and register issues on [GitHub](https://github.com/twarge/profiler/issues).
+Profiler is free and open source under the Apache 2.0 licence. Please discuss and register issues on [GitHub](https://github.com/twarge/profiler/issues). To build Profiler or work on it, or for camera setup, troubleshooting and how the measurement is made, see [docs/development.md](https://github.com/twarge/profiler/blob/main/docs/development.md).

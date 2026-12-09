@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in wye at main (b496633). Change the README, not this page.
 layout: default.liquid
 title: Wye
 ---
@@ -7,91 +8,107 @@ title: Wye
 
 {% include "app-icon.liquid" %}
 
-Wye is a git client for Mac, iPad, and iPhone. It shows a repository's history as a graph, stages and commits changes down to single lines, and fetches, pulls, and pushes over HTTPS and SSH. It is free and open source.
+Wye is a free, open-source git client for Mac, iPad and iPhone. It draws a repository's history as a graph, stages and commits down to single lines, and fetches, pulls and pushes over HTTPS and SSH.
 
-![Wye on macOS: the history graph beside a commit and its diff](/{{page.file.parent}}/Wye-macOS.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-macOS-dark.avif">
+  <img src="/wye/Wye-macOS.avif" alt="Wye on macOS: the history graph beside a commit and its diff">
+</picture>
 
-Wye does not run the `git` command. It reads and writes repositories itself, through [libgit2](https://libgit2.org), so it works inside the App Store sandbox and on iPhone and iPad, where there is no command line to call. It does not run hooks, and it never reads `~/.gitconfig` or `~/.ssh`: its settings are its own, and keys and tokens are kept in the Keychain.
+Wye doesn't run the `git` command. It reads and writes repositories itself, through [libgit2](https://libgit2.org), so it works in the App Store sandbox and on iPad and iPhone. It runs no hooks and never reads `~/.gitconfig` or `~/.ssh`: its settings are its own, and keys and tokens stay in the Keychain. It needs macOS 27, iPadOS 27 or iOS 27.
 
 ## History
 
-- The graph lists each branch's commits together under the merge that brought them in, and a branch keeps its lane and color down to the commit it started from. A merge's dot is a disclosure control: click it to fold the merged commits away.
-- The checked-out commit is bold. A local branch level with its remote branch shows as one badge with a cloud.
-- Search by message, author, hash, or changed path, and filter by date, author, or branch
-- A commit shows its changes or its whole file tree. Blame, the history of one file, and a comparison of any two commits or branches are a click away.
-- Diffs are syntax colored for about twenty languages. Images are compared side by side, by swiping, or as an onion skin.
-- Drag a commit onto a branch to cherry-pick it, or one branch onto another to merge or rebase. Every drop asks before it acts.
-- Notes, clickable issue references, and the reflog
+- Each branch keeps its lane and color, and its commits sit together under the merge that brought them in. Click a merge's dot to fold them away.
+- Search by message, author, hash or path, and filter by date, author or branch
+- A commit's changes or whole tree, blame, a file's history, and any two commits or branches compared
+- Diffs syntax colored in about twenty languages. Images side by side, swiped, or as an onion skin.
+- Drag a commit onto a branch to cherry-pick it, or a branch onto another to merge or rebase. Wye asks before it acts.
+- Notes, linked issue references and the reflog
 
 ## Working copy
 
-Write the message at the top, with the changed files beneath it and the selected file's diff beside them.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-macOS-WorkingCopy-dark.avif">
+  <img src="/wye/Wye-macOS-WorkingCopy.avif" alt="The working copy on macOS: the commit message above the changed files, and a file's unstaged changes">
+</picture>
 
-![The working copy on macOS: the commit message above the changed files, and a file's unstaged changes](/{{page.file.parent}}/Wye-macOS-WorkingCopy.avif)
-
-- Stage or discard a file, a hunk, or the lines you select
-- Stash everything, selected files, or selected lines
-- Amend the last commit, or make a fixup aimed at an earlier one
-- The message completes file names, people, and issue numbers as you type
-- Save changes as a patch, or apply one
-- Commit as any of several identities, signed with an SSH key if you like. Commits signed by others show whether the signature verifies.
-- Most actions can be undone with ⌘Z, including commits, merges, and discards
+- Stage or discard a file, a hunk or selected lines, and stash all, some files or some lines
+- Amend, or make a fixup aimed at an earlier commit
+- The message completes file names, people and issue numbers, and Apple Intelligence can draft it from the changes, on the device
+- Commit as one of several identities, signed with an SSH key if you like. Other people's SSH signatures are verified.
+- Save a patch, or apply one
+- Undo most actions with ⌘Z, commits, merges and discards included
 
 ## Branching
 
-- Merge, rebase, cherry-pick, revert, and reset. The merge, rebase, and pull sheets say beforehand whether there will be conflicts, and in which files.
-- Interactive rebase: reorder, squash, fix up, reword, and drop commits. Edit an older commit's message or author.
-- Conflicts open in a three-way view that shows both sides and the result, and lets you take either side, both, or type your own
-- Pin the branches you use and archive the ones you don't. Merged and stale branches are marked.
+- Merge, rebase, cherry-pick, revert and reset. The merge, rebase and pull sheets say beforehand which files will conflict.
+- Interactive rebase: reorder, squash, fix up, reword and drop commits, or change an older commit's message or author
+- Conflicts open in a three-way view: take either side, both, or type your own
+- Pin the branches you use and archive the rest. Merged and stale branches are marked.
 - Submodules and worktrees
 
 ## Remotes
 
-- Fetch, pull, and push over HTTPS and SSH, with progress and a cancel button. A force push refuses if the remote moved since your last fetch.
-- SSH keys are made in the app or imported, and kept in the Keychain. Ed25519 and ECDSA keys work; RSA keys do not.
-- Sign in to GitHub, GitLab, Bitbucket, Gitea, or Forgejo to clone from your account, publish a new repository, and read, create, check out, and merge pull requests
-- A new tag can be pushed to every remote as it is made, and a push takes tags along
+- Fetch, pull and push over HTTPS and SSH, with progress and a cancel button. A force push refuses if the remote moved since your last fetch.
+- SSH keys, Ed25519, ECDSA or RSA (2048 bits or more), made in the app or imported
+- Sign in to GitHub, GitLab, Bitbucket, Gitea or Forgejo to clone, publish, and list, read, comment on, approve, create, check out and merge pull requests
+- Push a tag as you make it, or take tags along with a push
 - Fetch in the background on a schedule, with a notification when new commits arrive
 
-## iPad
+## iPad and iPhone
 
-The same three columns, with the same menus on a long press.
-
-![Wye on iPad: the history graph and a commit's diff](/{{page.file.parent}}/Wye-iPad.avif)
-
-![The working copy on iPad](/{{page.file.parent}}/Wye-iPad-WorkingCopy.avif)
-
-## iPhone
-
-On iPhone the columns become a stack: the repository's sections, then the list, then the commit or file.
+The same columns on iPad, with the same menus on a long press. On iPhone they become a stack.
 
 <div style="display:flex; flex-wrap:wrap; gap:1em; justify-content:center; margin:1.5em 0;">
-  <div style="flex:1 1 12em; max-width:16em;">
-    <img src="/{{page.file.parent}}/Wye-iPhone.avif" alt="The history graph on iPhone, with branches merging into main">
+  <div style="flex:1 1 16em; max-width:24em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-iPad-dark.avif">
+      <img src="/wye/Wye-iPad.avif" alt="Wye on iPad: the history graph and a commit's diff">
+    </picture>
   </div>
-  <div style="flex:1 1 12em; max-width:16em;">
-    <img src="/{{page.file.parent}}/Wye-iPhone-Diff.avif" alt="A commit's diff on iPhone, syntax colored">
+  <div style="flex:1 1 16em; max-width:24em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-iPad-WorkingCopy-dark.avif">
+      <img src="/wye/Wye-iPad-WorkingCopy.avif" alt="The working copy on iPad">
+    </picture>
   </div>
 </div>
 
-On iPhone and iPad, Wye is also a location in the Files app. Each repository there is a folder that a text editor or any other app can open and edit in place, and Wye sees the changes. The `.git` folder is hidden from other apps.
+<div style="display:flex; flex-wrap:wrap; gap:1em; justify-content:center; margin:1.5em 0;">
+  <div style="flex:1 1 12em; max-width:16em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-iPhone-dark.avif">
+      <img src="/wye/Wye-iPhone.avif" alt="The history graph on iPhone, with branches merging into main">
+    </picture>
+  </div>
+  <div style="flex:1 1 12em; max-width:16em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/wye/Wye-iPhone-Diff-dark.avif">
+      <img src="/wye/Wye-iPhone-Diff.avif" alt="A file's unstaged changes on iPhone, syntax colored">
+    </picture>
+  </div>
+</div>
+
+Wye is also a location in the Files app. Each repository is a folder that other apps can open and edit in place, with `.git` hidden from them.
 
 ## Around the system
 
-- **Quick open** (⇧⌘O) jumps to a repository, branch, or tag, or runs a command
-- **Tabs and windows** on the Mac, with back and forward through what you have looked at
-- **Watched folders**: point Wye at a folder of repositories and its list follows as they come and go
-- **Siri and Shortcuts**: "Pull Orchard in Wye", and actions to fetch, push, and read a repository's status
-- **A widget** listing the repositories with unpushed work
-- **Clone links**: share a repository's address to Wye, or open a `wye://clone` link
+- **Quick open** (⇧⌘O) for a repository, branch, tag or command
+- **Tabs and windows** on the Mac, with back and forward
+- **Watched folders**, whose repositories join and leave the list on their own
+- **Siri and Shortcuts**: pull, push, fetch, commit, check out, stash, and a repository's status
+- **Widgets** for a repository and for unpushed work, and a control that fetches everything
+- **Finder badges** on changed files, and a menu bar item, both off until you turn them on
+- **Clone links**: share an address to Wye, or open a `wye://clone` link
 
 ## Not there yet
 
 - Git LFS
-- RSA keys for SSH, and signing or verifying with GPG
-- Comments on individual lines of a pull request
+- Signing with GPG, or verifying other people's GPG signatures
+- Writing comments on the lines of a pull request
 - Languages other than English
 
 ## Support
 
-Wye is licensed under Apache 2.0. Please discuss and register issues on [GitHub](https://github.com/twarge/twig/issues).
+Wye is licensed under Apache 2.0. Please discuss and register issues on [GitHub](https://github.com/twarge/wye/issues). To build Wye or work on it, see [docs/development.md](https://github.com/twarge/wye/blob/main/docs/development.md).

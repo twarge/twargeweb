@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in tula at main (464f516). Change the README, not this page.
 layout: default.liquid
 title: Tula
 ---
@@ -7,102 +8,99 @@ title: Tula
 
 {% include "app-icon.liquid" %}
 
-Tula is a Mac, iPad, and iPhone client for [ERPNext](https://erpnext.com). It reads the server's API directly and draws every screen with native controls; there is no web view anywhere in the app. The name is Sanskrit for a balance scale.
+Tula is a native [ERPNext](https://erpnext.com) client for the Mac, iPad, iPhone, and Apple Vision Pro. Like Desk, ERPNext's web interface, it draws every screen from the server's own metadata, so custom fields, custom document types, and new reports appear without an app update. There is no web view anywhere. The name is Sanskrit for a balance scale.
 
-ERPNext's own web interface, Desk, is not built screen by screen. It is a generic renderer: each document type describes its own fields, layout, and list columns, and each report describes its own columns. Tula reads the same metadata and renders it the same way, so custom fields, custom document types, and reports added on the server appear in the app without an update.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/tula/Tula-macOS-View-dark.avif">
+  <img src="/tula/Tula-macOS-View.avif" alt="A sales invoice in Tula on macOS">
+</picture>
 
-![A sales invoice in Tula on macOS](/{{page.file.parent}}/Tula-macOS-View.avif)
-
-Tula is in development and is not on the App Store yet. The list below is what works now, not what is planned.
+Tula is in development and not yet on the App Store. Everything below works today.
 
 ## Read-only until you unlock it
 
-Tula opens read-only. The part of the app that reads can only send GET requests, and only to a fixed list of Frappe's read APIs; it has no way to build any other kind of request.
-
-Writing goes through a separate client that exists only while the lock in the toolbar is open. The lock is off at launch, closes again whenever the connection settings change, and is not offered in demo mode. Even with it open, the only writes possible are an enumerated list of the Frappe methods Desk itself calls, described under Editing below. For defense in depth, connect with an API key belonging to an ERPNext user who has read and report permissions only; then the server refuses a write even with the lock open.
+Tula opens read-only: its reading client can send only GET requests, to a fixed list of Frappe's read APIs. Writes go through a separate client that exists only while the lock in a list's or document's toolbar is open. The lock is closed at launch, closes again whenever the connection settings change, and isn't offered in demo mode. Even open, it allows only the Frappe methods Desk itself calls. For defense in depth, connect as an ERPNext user with read and report permissions only.
 
 ## Financial statements
 
-Profit and Loss, Balance Sheet, Cash Flow, Trial Balance, and the General Ledger sit at the top of the sidebar, and on ⌘1 through ⌘5 on the Mac.
+Profit and Loss, Balance Sheet, Cash Flow, Trial Balance, and the General Ledger head the sidebar, on ⌘1 to ⌘5 on the Mac.
 
-- Desk's whole filter set for the statements, in an inspector beside the report: company, fiscal year or date range, periodicity, finance book, presentation currency, cost center, project, accumulated values, and default finance book entries. On the Mac it is open by default and remembers whether you closed it; on iPhone it is a half-height sheet. The current selection is the report's subtitle.
-- Summary tiles and a chart above the grid, both from the report's own result; either can be hidden, per report
-- Account rows indent, group rows are bold, and totals are drawn as totals, as in Desk
-- Click an amount to see where it came from: the General Ledger opens for that account over that column's period, carrying the statement's cost center, project, finance book, and currency. The ledger's filters are filled in rather than pinned, so the period can be widened in place.
-- Trial Balance rows open the ledger over the fiscal year, and receivable and payable accounts open the receivable and payable ageing reports, as Desk does
-- Hover over a voucher on the Mac, or press and hold on iPad and iPhone, for a quick view: title, status, preview fields, and line items, without leaving the report
-- Sort by any column header
-- Export the grid as a paginated vector PDF
+- Desk's filters in an inspector beside the report, or a sheet on iPhone: company, fiscal year (or a span of years) or date range, periodicity, finance book, presentation currency, cost center, project, accumulated values, default finance book entries, and sort order. The current selection is the subtitle.
+- Summary tiles and a chart from the report's own result, either of which can be hidden per report
+- Indented accounts, bold groups, and totals drawn as totals, as in Desk
+- Click an amount for the General Ledger behind it, over that column's period, with the statement's cost center, project, finance book, and currency filled in. Receivable and payable rows open the ageing reports, and Trial Balance rows open the ledger for the fiscal year.
+- Hover over a voucher on the Mac, or press and hold on iPad and iPhone, for a quick view without leaving the report
+- Sort by any column, and export the grid as a paginated vector PDF
 
-![The cash flow statement by quarter, with the filter inspector open](/{{page.file.parent}}/Tula-macOS-Report.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/tula/Tula-macOS-Report-dark.avif">
+  <img src="/tula/Tula-macOS-Report.avif" alt="The cash flow statement by quarter, with the filter inspector open">
+</picture>
 
 ## Every other report
 
-ERPNext ships hundreds of reports, and all of them run through the same renderer as the statements.
+All Reports (⌘0) lists the server's reports by module, and runs any of them through the same renderer.
 
-- All Reports (⌘0) lists the server's reports by module
-- Filters come from each report's own definition on the server and become native controls; link and text filters apply when you pick, press Return, or leave the field, not on every keystroke
-- The chart a report returns is drawn with Swift Charts
-- Desk implements some drill-downs in each report's JavaScript, which Tula cannot run, so Tula declares them itself for the standard reports: accounts receivable and payable summaries to their detail by party, Stock Balance to the Stock Ledger by item and warehouse, and Budget Variance actuals to the ledger for the column's months
-- A report that puts its links on the rows server-side needs no declaration: those cells open the document, list, ledger, or report they name. Alignment, bold rows, and the report's message are shown as Desk shows them.
+- Filters come from each report's Desk definition as native controls, and apply once a value is settled, not on every keystroke
+- Charts are drawn with Swift Charts; links, alignment, bold rows, and messages appear as in Desk
+- Desk wires some drill-downs in JavaScript that Tula doesn't run, so Tula declares them for the standard reports: receivable and payable summaries open the detail by party, Stock Balance the Stock Ledger, and Trial Balance for Party and Budget Variance the General Ledger
 
 ## Lists, documents, and trees
 
-- Lists use the columns saved in Desk's List View Settings for the document type, and its saved sort
-- Quick filters are the fields Desk shows under Filter By. The filter editor offers Desk's operators for each field type, including between and named date ranges, with type-ahead for links; small link targets are kept on the device, so their type-ahead is instant.
-- Filters saved in Desk appear as presets
-- Search, a count of matching documents, and the next page loaded as you scroll to it
-- A document is laid out from its own definition (tabs, sections, and columns), and fields show and hide on the same conditions as in Desk, evaluated the way Desk evaluates them
+- Lists use Desk's saved columns, sort, and quick filters, and offer its saved filters as presets. The filter editor has Desk's operators for each field type, with type-ahead for links.
+- Search, with more rows loaded as you scroll
+- Documents are laid out from their own definition, in tabs, sections, and columns, and show and hide fields on Desk's conditions
 - Every link is followable: a report row opens the ledger entry, which opens the voucher, which opens the customer
-- Child tables show the columns Desk's grid shows, with a sheet for each row's details
-- The Dashboard tab shows connected documents with their totals and open counts, and party figures such as annual billing and total unpaid
-- Attachments open in Quick Look, and comments and activity are listed beneath the document
-- Print formats are rendered to PDF by the server and open in Preview on the Mac, or Quick Look on iPad and iPhone
-- Copy Link, Copy ID, Email (a mail draft carrying the Desk link), and Open in Desk, which carries the current list or report filters across
-- Tree views for the chart of accounts, cost centers, item groups, and warehouses, with Desk's tree filters
+- Child tables show Desk's grid columns, with a sheet for each row
+- A Dashboard tab of connected documents and party figures, with attachments in Quick Look, comments, and activity
+- Print formats rendered to PDF by the server; Copy Link, Copy ID, Email, and Open in Desk, which carries the current filters
+- The chart of accounts as a tree, with Desk's tree filters
 
 ## Workspaces and search
 
-The sidebar lists the server's own workspaces, so a module installed on the server appears there with no change to the app. A workspace shows its shortcuts, links, number cards, and dashboard charts.
-
-⌘K or ⌘F opens the search bar, which mirrors Desk's: document types to go to, reports, and full-text document results, driven with ↑, ↓, and Return. ⌘[ and ⌘] go back and forward, and the Go menu keeps a history.
+The sidebar lists the server's own workspaces, with their shortcuts, links, number cards, and charts. ⌘K or ⌘F opens a search bar like Desk's, for document types, reports, and documents. ⌘[ and ⌘] go back and forward, and the Go menu keeps a history.
 
 ## Editing
 
 With the lock open, Tula does what Desk does, through the same server methods:
 
-- **Collaboration**: comments, including editing or deleting your own, assignments, tags, shares, likes, following, attachments, and reminders
-- **Lifecycle**: submit, cancel, the transitions of the document's workflow, rename, duplicate, and delete. Submit, cancel, and delete each ask for confirmation first.
-- **Fields**: an edit session on draft documents, and on the fields a submitted document allows to change. Each field type has its own editor, and read-only, mandatory, set-only-once, and conditional rules apply as in Desk. Saving sends the document with the version it was loaded at, so if someone else saved in between, Tula says so and offers a reload instead of overwriting their change; the edit itself is lost in that case.
-- **Creation**: the + on a list opens Quick Entry for document types that have it, with the full form a click away, and a cancelled document can be amended, editing the copy in place as Desk does
-- **Lists**: a sort change is saved to your Desk settings, chosen columns can be saved to the server's List View Settings, filter presets can be saved and deleted, and a selection can be assigned to you, tagged, submitted, cancelled, or deleted at once. Submitting, cancelling, and deleting a selection state the count in their confirmation.
+- **Collaboration**: comments, assignments, tags, shares, likes, following, attachments, and reminders
+- **Lifecycle**: submit, cancel, workflow transitions, rename, duplicate, and delete. Submit, cancel, and delete ask first.
+- **Fields**: drafts, and the fields a submitted document allows to change, each with its own editor and Desk's rules. Child tables edit in place. If someone else saved first, Tula says so and offers a reload rather than overwrite their change, though your edit is lost.
+- **Creation**: Quick Entry from a list's +, with the full form a click away, and amending a cancelled document in place
+- **Lists**: sort, columns, and filter presets saved to Desk, and a selection assigned to you, tagged, submitted, cancelled, or deleted at once
 
-Taxes, pricing rules, and totals are the server's to compute. Tula does only the arithmetic that is safe to do locally, such as an amount from quantity and rate, and shows the server's figures once the document saves. Nothing is written offline.
+Taxes, pricing rules, and totals are the server's to compute, and Tula shows its figures once the document saves. Nothing is written offline.
 
-![Amending a cancelled sales invoice, with the save bar above the form](/{{page.file.parent}}/Tula-macOS-Edit.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/tula/Tula-macOS-Edit-dark.avif">
+  <img src="/tula/Tula-macOS-Edit.avif" alt="Amending a cancelled sales invoice, with the save bar above the form">
+</picture>
 
 ## Staying current
 
-- ⌘R refreshes any screen, as does pulling down on a list or document on iPad and iPhone. What is on screen stays there until the new result arrives.
-- While a financial statement is open, Tula checks every 45 seconds whether any ledger entry has changed and reruns the statement only if one has; lists and documents watch their own document type the same way. Idle, that costs one small request per interval.
-- The last result of each report is kept on disk, so a report opens at once and reruns in the background, and reports already viewed can be read offline
+- ⌘R refreshes reports, lists, and documents, as does pulling down on a list or document on iPad and iPhone. What is on screen stays until the new result arrives.
+- An open statement checks every 45 seconds whether the ledger has changed, and reruns only if it has. Lists and documents watch their document type the same way.
+- Each report's last result is kept on disk, so it opens at once and can be read offline
 
 ## Demo mode
 
-Tula starts in demo mode, on bundled sample books and with no network access, so it can be explored before it is pointed at a server. To connect, turn demo mode off in Settings and enter the server's address with an API key and secret, which ERPNext issues under User → Settings → API Access.
+Tula starts in demo mode, on bundled sample books with no network access. To connect, turn demo mode off in Settings and enter the server's address with an API key and secret, which ERPNext issues under User → Settings → API Access. The address follows you to your other devices through iCloud; the key and secret stay in each device's Keychain. Tula talks to no other host.
 
 ## How it is built
 
-- One Swift package holds the API clients, the metadata models, the layout parser, and the report engine; the app is SwiftUI throughout, and the same code runs on all three platforms
-- Each of Frappe's forty or so field types maps to a native view and, where it can be edited, a native editor; a field type Tula does not know falls back to text rather than breaking the form
-- No WebKit. HTML in fields is parsed by Tula itself, and a server-rendered table, such as a tax breakup, becomes a native grid. Desk's show-and-hide conditions are JavaScript expressions, so they are evaluated with JavaScriptCore: expressions only, never web content.
-- Reports arrive in several shapes (columns as dictionaries or as Desk's older `Label:Type/Options:Width` strings, rows as dictionaries or as arrays) and are normalized into one model before anything is drawn
-- Credentials are kept in the Keychain, and the app talks to no host but the server you configure
+- One Swift package holds the API clients, the metadata models, the layout parser, and the report engine. The app is SwiftUI throughout, with the same code on every platform.
+- Each of Frappe's field types maps to a native view and editor, and a type Tula doesn't know falls back to text
+- A server-rendered table in a field, such as a tax breakup, becomes a native grid. JavaScriptCore evaluates Desk's show-and-hide conditions and reads report filters from their scripts, in a sandbox with no web content.
+- Reports arrive in several shapes and are normalized into one model before anything is drawn
+- `tula-mcp`, from the same package, lets Claude query your server through the same GET-only client. See [MCP.md](https://github.com/twarge/tula/blob/main/docs/MCP.md).
 
 ## Requirements
 
-macOS 14.4 or later, or iOS and iPadOS 17.4 or later. Tula needs an ERPNext server to connect to, over HTTPS (plain HTTP is allowed on the local network, for development servers), and an API key and secret for a user on it.
+macOS, iOS, iPadOS, or visionOS 27 or later. An ERPNext server, over HTTPS (plain HTTP is allowed on the local network, for development servers), and an API key and secret for a user on it.
 
 ## Support
 
 Tula is free and open source under the Apache 2.0 licence. Please discuss and register issues on [GitHub](https://github.com/twarge/tula/issues).
+
+To build Tula or work on it, see [docs/development.md](https://github.com/twarge/tula/blob/main/docs/development.md).

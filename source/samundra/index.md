@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in samundra at main (7814892). Change the README, not this page.
 layout: default.liquid
 title: Samundra
 ---
@@ -13,29 +14,33 @@ title: Samundra
   </a>
 </p>
 
-Samundra reads Ocean Optics HR4000 spectrometers, including the HR4000CG, on macOS. Connect an instrument over USB and the window shows the live spectrum. Samundra speaks to the spectrometer directly using Apple's `IOUSBHost` framework, so no vendor drivers or third-party libraries are required. It is free and open source.
+Samundra shows the live spectrum from an Ocean Optics (now Ocean Insight) HR4000 or HR4000CG spectrometer on the Mac. It talks to the instrument directly over USB, with no vendor drivers or third-party libraries, and is free and open source.
 
-![Samundra on macOS](/{{page.file.parent}}/Samundra-macOS.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/samundra/Samundra-macOS-dark.avif">
+  <img src="/samundra/Samundra-macOS.avif" alt="Samundra on macOS: a mercury-argon lamp's spectrum, its four lines marked with their wavelengths under mercury's reference lines, beside the acquisition, correction and peak settings">
+</picture>
 
 ## Features
 
-- Live spectrum display with a visible-spectrum color gradient, hover readout of wavelength and counts, peak indicator, and saturation warning
-- Pinch to zoom the wavelength axis, drag or two-finger pan to scroll, double-click to reset; settings and zoom state persist across launches
-- Prominence-based peak detection with sub-pixel wavelength marks, controlled by sensitivity, anticipated width, and a peak count
-- Optional reference lines from the NIST Atomic Spectra Database — 48,000 observed lines from 193 to 1105 nm, ions I through III — filtered by element, ionization state, and line strength
-- Integration time from 3.8 ms to 10 s, scan averaging, and boxcar smoothing
-- Electric-dark and detector-nonlinearity corrections using the calibration stored in the instrument's EEPROM
-- Recording starts automatically whenever a spectrometer is connected
-- Save (⌘S) writes a two-column CSV of wavelength and amplitude; ⌘C or right-click ▸ Copy Data puts the same CSV on the clipboard
+- Live spectrum tinted by wavelength, with a hover readout of wavelength and counts
+- Pinch to zoom, drag or two-finger pan to scroll, double-click to reset; settings and zoom persist
+- Peaks found by prominence and marked with sub-pixel wavelengths; set the sensitivity, expected width and number of peaks
+- Reference lines from the NIST Atomic Spectra Database (48,000 lines, 193–1000 nm, ions I–III), filtered by element, ionization and strength
+- Integration time from 3.8 ms to 10 s, scan averaging and boxcar smoothing
+- Electric-dark and nonlinearity corrections from the calibration in the instrument's EEPROM
+- Records whenever a spectrometer is connected; Space pauses the display
+- Save (⌘S) writes a two-column CSV of wavelength and amplitude; ⌘C copies the same CSV
+- Share on the local network, with an optional passcode that encrypts the link: Samundra on another Mac, or on Apple Vision Pro built from source, shows the same chart and can set the integration time and averaging
 
 ## Requirements
 
-An Ocean Optics HR4000 or HR4000CG connected by USB, and macOS 14 or later.
+macOS 27 or later, and an HR4000 or HR4000CG on USB or another Mac sharing one. The Vision Pro viewer needs visionOS 27.
 
 ## Support
 
-Samundra is free and open source under the Apache 2.0 licence. Please discuss and register issues on [GitHub](https://github.com/twarge/samundra/issues).
+Samundra is licensed under Apache 2.0. Please discuss and register issues on [GitHub](https://github.com/twarge/samundra/issues). To build Samundra or work on it, see [docs/development.md](https://github.com/twarge/samundra/blob/main/docs/development.md).
 
-Atomic line identifications use data extracted from the [NIST Atomic Spectra Database](https://physics.nist.gov/asd): Kramida, A., Ralchenko, Yu., Reader, J., and NIST ASD Team, National Institute of Standards and Technology.
+Atomic line data comes from the [NIST Atomic Spectra Database](https://physics.nist.gov/asd): Kramida, A., Ralchenko, Yu., Reader, J., and NIST ASD Team, National Institute of Standards and Technology.
 
-Samundra is an independent product and is not affiliated with, endorsed by, or sponsored by Ocean Optics.
+Samundra is an independent product and is not affiliated with, endorsed by, or sponsored by Ocean Insight or Ocean Optics.

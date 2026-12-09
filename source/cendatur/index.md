@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in cendatur at main (cf41654). Change the README, not this page.
 layout: default.liquid
 title: Cendatur
 ---
@@ -13,48 +14,67 @@ title: Cendatur
   </a>
 </p>
 
-Cendatur scans paper on a Fujitsu ScanSnap iX500 and saves it as a PDF. Load the feeder, press Scan — in the app or on the scanner itself — and the pages land in a folder you chose, straightened, upright, and sized to the paper they came from.
+Cendatur scans paper on a Fujitsu ScanSnap iX500 or iX1300 and saves it as a PDF. Load the feeder, press Scan — in the app or on the scanner itself — and the pages land in your scans folder straightened, upright, searchable, and sized to the paper they came from.
 
-![The Cendatur window with a two-page scan](/{{page.file.parent}}/Cendatur-Main.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/cendatur/Cendatur-Main-dark.avif">
+  <img src="/cendatur/Cendatur-Main.avif" alt="Cendatur scanning a three-page newsletter: the pages in a grid, the name read from them selected in the name field, and earlier scans in the sidebar">
+</picture>
 
-Fujitsu stopped supporting the iX500 years ago, and the software it shipped with was never the reason anyone bought the scanner. Cendatur needs none of it: no ScanSnap Home, no drivers, no helper processes. It speaks to the scanner directly over USB, so the whole thing is one 2 MB app you can drag to the Trash when you're done with it.
+It needs none of the scanner's own software — no ScanSnap Home, no drivers, no helper processes. Cendatur speaks to the scanner directly over USB, so the whole thing is one small app.
 
 ## Scanning
 
-Pages appear as they arrive. The scanner feeds a sheet, and the image fills in from the top while the paper is still moving — so you can tell immediately whether you loaded the stack upside down.
+Pages appear while the paper is still moving, so you know at once if the stack went in upside down.
 
-Set **Paper** to Auto and the scanner measures each sheet instead of guessing: a letter page comes out letter-sized, a receipt comes out receipt-sized, and anything close to a standard size snaps to it exactly. Scan both sides, or just one, at up to 600 dpi.
+- **Paper: Auto** measures each sheet: a letter page comes out letter-sized, near-standard sizes snap to the standard, odd sizes keep their own.
+- **Clean pages**: straightened and turned upright, blank backs left out (**Put Back** returns them), paper whitened and print darkened.
+- **Searchable**: every page is read on your Mac and its words stored invisibly in the PDF, for ⌘F, copying and Spotlight.
+- **Named for you**: Apple's on-device model proposes a name from the first pages, selected so typing your own replaces it. Nothing leaves the Mac.
+- **One document or many**: scan again to add pages; press **Done** to finish the PDF.
 
-Each scan gets a name field with the date already filled in and selected, so typing a real name and pressing return is the whole renaming interaction. Keep scanning to add pages to the same PDF; press **Done** when the document is finished.
+Drag pages to reorder them, turn them with ⌘L and ⇧⌘L, or delete them; ⌘Z undoes each. The Compression row shows what the file will weigh at each setting.
 
 ## Reading
 
 Click any scan in the sidebar to read it.
 
-![A scanned page shown in Cendatur's viewer](/{{page.file.parent}}/Cendatur-Review.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/cendatur/Cendatur-Review-dark.avif">
+  <img src="/cendatur/Cendatur-Review.avif" alt="A saved scan open in Cendatur's viewer, selected in the sidebar among earlier scans">
+</picture>
 
-The sidebar lists the scans Cendatur has made, tracked by the files themselves — rename or move one in the Finder and it keeps its place in the list. Drag a scan out to move it somewhere else, hold Option to copy it instead, and right-click to reveal it in the Finder.
+The sidebar follows the files themselves, so a scan renamed or moved in the Finder keeps its place. Click a selected scan again to rename it, drag it out to move it (Option to copy), or right-click to reveal it in the Finder.
 
 ## Settings
 
-![Cendatur's settings window](/{{page.file.parent}}/Cendatur-Settings.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/cendatur/Cendatur-Settings-dark.avif">
+  <img src="/cendatur/Cendatur-Settings.avif" alt="Cendatur's Settings window: scan, cleanup, saving, scanner and app settings">
+</picture>
 
-Sides, colour, resolution, and paper size; straightening, cropping, blank-page skipping, and upright rotation; where PDFs are saved and whether successive scans combine into one document. Two more worth knowing about:
+Everything is here, and what changes from one stack to the next — paper size, sides, colour, grayscale or black & white, 150 to 600 dpi — is in the window's toolbar too. Scans go to Cendatur in iCloud Drive unless you choose another folder.
 
-**The scanner's own Scan button** starts a scan without touching the Mac. Cendatur watches for it about once a second while idle.
+**The scanner's own Scan button** starts a scan without touching the Mac; Cendatur watches for it while idle.
 
-**Menu bar mode** hides the Dock icon and leaves a scanner in the menu bar. Scans you start from the hardware button pop up a small preview near the menu bar with the page and a Done button, so a stack of paper never requires bringing the app forward.
+**Menu bar mode** hides the Dock icon. A scan started from the scanner's button pops up a small preview by the menu bar, with the page and a Done button.
+
+## Shortcuts and widgets
+
+*Scan a Document*, in Shortcuts or from Siri, scans and hands back the PDF; *Get Latest Scan* returns the newest one. The *Recent Scans* widget lists your latest scans beside a Scan button, and a Scan control can go in Control Center or the menu bar.
 
 ## Requirements
 
-A Fujitsu ScanSnap iX500 connected by USB, and macOS 15 or later. The iX500's Wi-Fi mode uses a protocol Fujitsu never documented, so Cendatur doesn't speak it.
+macOS 27 or later, and a Fujitsu ScanSnap iX500 or iX1300 connected by USB. Their Wi-Fi mode uses a protocol Fujitsu never documented, so Cendatur doesn't speak it.
 
-Other ScanSnap models are untested. They use a similar command set, so support may not be far off — if you have one and are willing to help, say so on GitHub.
+Other ScanSnap models are tried too, labelled untested: they may work completely, partly or not at all. Help ▸ Scanner Diagnostics saves a report of how yours responds; send it on [GitHub](https://github.com/twarge/cendatur/issues) and support may not be far off.
 
 ## Support
 
-Cendatur is free and open source under the Apache 2.0 licence. Source, releases, and issues live on [GitHub](https://github.com/twarge/cendatur).
+Cendatur is free and open source under the Apache 2.0 licence. Source and issues live on [GitHub](https://github.com/twarge/cendatur).
 
-The driver was written from scratch by recording the scanner's USB traffic and documenting the protocol it speaks; that [specification](https://github.com/twarge/cendatur/blob/main/docs/PROTOCOL.md) is in the repository too, in case it's useful to anyone else with a ScanSnap and an afternoon.
+The driver was written from scratch by recording the scanner's USB traffic; the [protocol specification](https://github.com/twarge/cendatur/blob/main/docs/PROTOCOL.md) is in the repository too, for anyone else with a ScanSnap and an afternoon.
 
 Cendatur is an independent product and is not affiliated with, endorsed by, or sponsored by Fujitsu, PFU, or Ricoh.
+
+To build Cendatur or work on it, see [docs/development.md](https://github.com/twarge/cendatur/blob/main/docs/development.md).

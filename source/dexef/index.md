@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in dexef at main (e1bb393). Change the README, not this page.
 layout: default.liquid
 title: DeXeF
 ---
@@ -13,32 +14,48 @@ title: DeXeF
   </a>
 </p>
 
-DeXeF views DXF files on Apple devices. Open a drawing and pan, zoom, and read off coordinates against a reference grid, with every layer just a toggle away. On macOS, DeXeF also provides Quick Look previews and Finder thumbnails, so you can peek at a DXF file without opening the app.
+DeXeF views DXF drawings on the Mac, iPad, iPhone and Apple Vision Pro. Most DXF viewers on the App Store are terrible and cost too much; DeXeF is free.
 
-![DeXeF on macOS](/{{page.file.parent}}/DeXeF-macOS.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/dexef/DeXeF-macOS-dark.avif">
+  <img src="/dexef/DeXeF-macOS.avif" alt="DeXeF on macOS, showing a DXF drawing">
+</picture>
 
-There are many DXF viewers on the App Store, but all of them are terrible and cost too much. This one is free, and hopefully broadly functional.
+- **Layers.** The sidebar lists each layer with its entity count and turns it on or off.
+- **Coordinates.** Turn on the HUD for the pointer's position, in the units you choose, and the spacing of a grid that adapts as you zoom.
+- **Measurements.** DeXeF snaps to vertices, edges and curves. Select two vertices, an edge or a curve to measure it.
+- **Light editing.** Select entities and delete them, with undo. The rest of the file is saved exactly as it was read.
+- **SVG and PDF.** Opens SVG and PDF drawings, converted to DXF.
+- **Export.** Export or share a drawing as DXF, PDF or PNG.
+- **Previews.** Quick Look previews and Finder thumbnails on the Mac, and thumbnails in Files elsewhere.
 
-Open the sidebar to see the drawing's layers and control their visibility.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/dexef/DeXeF-macOS-Detail-dark.avif">
+  <img src="/dexef/DeXeF-macOS-Detail.avif" alt="DeXeF on macOS with the layer sidebar open">
+</picture>
 
-![DeXeF's layer sidebar on macOS](/{{page.file.parent}}/DeXeF-macOS-Detail.avif)
+## iPad and iPhone
 
-A readout in the corner tracks the pointer's coordinates and the current grid spacing. Select two verticies or a line to get distance a measurement. 
+Drag to pan and pinch to zoom. On iPad the layer sidebar sits beside the drawing; on iPhone the drawing fills the screen and the layers are a tap away.
 
-## iPad
-
-The same viewer runs on iPad, filling the screen and responding to touch. Drag to pan, pinch to zoom, and toggle layers from the sidebar; the coordinate and grid readout stays tucked in the corner.
-
-![DeXeF on iPad](/{{page.file.parent}}/DeXeF-iPad.avif)
-
-## iPhone
-
-It fits on iPhone, too. The drawing fills the screen edge to edge, the grid readout sits along the bottom, and the layer list is a tap away.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/dexef/DeXeF-iPad-dark.avif">
+  <img src="/dexef/DeXeF-iPad.avif" alt="DeXeF on iPad, with the layer sidebar beside a DXF drawing">
+</picture>
 
 <div style="max-width:20em; margin:1.5em auto;">
-  <img src="/{{page.file.parent}}/DeXeF-iPhone.avif" alt="DeXeF on iPhone showing a DXF drawing filling the screen">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="/dexef/DeXeF-iPhone-dark.avif">
+    <img src="/dexef/DeXeF-iPhone.avif" alt="DeXeF on iPhone, showing a DXF drawing filling the screen">
+  </picture>
 </div>
+
+## Requirements
+
+macOS 27, iOS 27, iPadOS 27 or visionOS 27, or later.
 
 ## Support
 
 Please discuss and register issues on [GitHub](https://github.com/twarge/dexef/issues).
+
+To build DeXeF or work on it, see [docs/development.md](https://github.com/twarge/dexef/blob/main/docs/development.md).

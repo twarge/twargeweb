@@ -1,4 +1,5 @@
 ---
+# Made by scripts/harvest-readmes.py from README.md in stairstep at main (eade938). Change the README, not this page.
 layout: default.liquid
 title: Stairstep
 ---
@@ -13,38 +14,52 @@ title: Stairstep
   </a>
 </p>
 
-Stairstep views STEP files. Open a model and inspect it in 3D — orbit, pan, and zoom, with a reference grid and a scale bar to keep track of size. Cut a cross section to see inside it, and measure distances directly on the geometry. On macOS, Stairstep also provides Quick Look previews and Finder thumbnails, so you can peek at a STEP file without opening the app.
+Stairstep is a viewer for 3D CAD models: open one, orbit around it, cut it open, and measure it. It runs on macOS 27, iPadOS 27, and iOS 27 or later.
 
-![Stairstep on macOS](/{{page.file.parent}}/Stairstep-macOS.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/stairstep/Stairstep-macOS-dark.avif">
+  <img src="/stairstep/Stairstep-macOS.avif" alt="Stairstep on macOS: the demo stair model on its reference grid, with the scale bar">
+</picture>
 
-Drag to orbit the model and scroll or pinch to zoom; the scale bar updates to match. The toolbar fits the model back into view and reveals an inspector that reports the geometry — vertices, triangles, materials, and overall dimensions.
+- **Opens** STEP, IGES, BREP, STL, OBJ, and binary glTF (GLB) files, and FreeCAD documents on the Mac.
+- **Shows** the model on a reference grid with a scale bar; the sidebar lists its vertices, triangles, materials, and size.
+- **The View menu** turns the model to any side or to an isometric, dimetric, or trimetric angle, switches between perspective and orthographic, and shows axes, a floor, a wireframe, or the file's own colors.
+- **Exports** the model as STL, OBJ, PLY, or GLB, and copies, pastes, and shares it.
+- **Previews** models in Finder with Quick Look and thumbnails, on the Mac.
+- **Distraction-free mode** hides the toolbar until you need it.
 
 ## Cross sections
 
-Cut a model open to see inside it. Choose the X, Y, or Z axis in the toolbar, then drag the cutting plane through the model — it snaps to the model's own vertices, so a cut lands exactly on real geometry instead of near it. The exposed face is filled with conventional diagonal section hatching, and a translucent plane marks where the cut is taken. The hatching is drawn in screen space, so its spacing stays the same however far you zoom in, and you can set its color in Settings.
+Turn on a cross section in the toolbar, pick the X, Y, or Z axis, and drag the cutting plane through the model; it snaps to the model's vertices. The cut face is hatched at the same spacing however far you zoom, in a fill color set in Settings. You can flip which half is kept, or leave the cut hollow.
 
-![A cross section through a STEP model, its cut face hatched, with a distance measured between two corners](/{{page.file.parent}}/Stairstep-Measurement.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/stairstep/Stairstep-Measurement-dark.avif">
+  <img src="/stairstep/Stairstep-Measurement.avif" alt="A cross section through a STEP model, its cut face hatched, with a distance measured between two corners">
+</picture>
 
 ## Measuring
 
-Turn on the ruler and click two points. The cursor snaps to the geometry beneath it — vertices first, then edges, then faces — and highlights what it found before you commit, so a measurement attaches to the model rather than landing somewhere close to it. The distance is shown on the measurement line itself, with its X, Y, and Z components drawn alongside. Right-click to choose from everything near the cursor instead, including features hidden behind the surface.
+Turn on the ruler and click two points. The pointer snaps to vertices, edges, and faces, highlighting each before you click, and the distance shows on the line with its X, Y, and Z parts. Parallel faces or edges give the gap between them; a vertex and an edge, the distance to the edge's line. Right-click to pick among everything under the pointer, hidden features included; Escape clears.
 
-Selections that describe more than a point are measured accordingly: two parallel faces or two parallel edges give the perpendicular distance between them, and a vertex measured against an edge gives its distance to that edge's line. A cross section's own edges and corners can be measured like any others. Escape clears the measurement.
+## iPad and iPhone
 
-## iPad
+The same viewer runs on iPad and iPhone. Drag to orbit, pinch to zoom, and drag two fingers to pan; a trackpad works as on the Mac. Apple Pencil picks measurement points without moving the view.
 
-The same viewer runs on iPad, filling the screen and responding to touch. Drag one finger to orbit, pinch to zoom, and drag two fingers to pan.
-
-![Stairstep on iPad](/{{page.file.parent}}/Stairstep-iPad.avif)
-
-## iPhone
-
-It fits on iPhone, too. The model fills the screen edge to edge, and the inspector with the file's details is a tap away.
-
-<div style="max-width:20em; margin:1.5em auto;">
-  <img src="/{{page.file.parent}}/Stairstep-iPhone.avif" alt="Stairstep on iPhone showing a STEP model filling the screen">
+<div style="display:flex; flex-wrap:wrap; gap:1.5em; justify-content:center; align-items:flex-end; margin:1.5em 0;">
+  <div style="flex:16 1 16em; max-width:24em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/stairstep/Stairstep-iPad-dark.avif">
+      <img src="/stairstep/Stairstep-iPad.avif" alt="Stairstep on iPad: the demo stair model filling the screen">
+    </picture>
+  </div>
+  <div style="flex:10 1 10em; max-width:15em;">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/stairstep/Stairstep-iPhone-dark.avif">
+      <img src="/stairstep/Stairstep-iPhone.avif" alt="Stairstep on iPhone showing a STEP model filling the screen">
+    </picture>
+  </div>
 </div>
 
 ## Support
 
-Please discuss and register issues on [GitHub](https://github.com/twarge/stairstep/issues).
+Stairstep is licensed under Apache 2.0. Please discuss and register issues on [GitHub](https://github.com/twarge/stairstep/issues). To build Stairstep or work on it, see [docs/development.md](https://github.com/twarge/stairstep/blob/main/docs/development.md).

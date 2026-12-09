@@ -8,9 +8,7 @@
 # `build` is a shell command that makes some of them first, run in an export
 # of that commit.
 - slug: typeset
-  ref: claude/screenshots-7303d6
 - slug: calcium
-  ref: claude/screenshots-c5e855
   # The live demo on the page: the engine as WebAssembly, and its scripts.
   # Needs Rust's wasm32 target: rustup target add wasm32-unknown-unknown
   build: cargo build --profile wasm-release --target wasm32-unknown-unknown -p calcium-wasm
@@ -20,29 +18,16 @@
     web/engine.js: engine.js
     web/worker.js: worker.js
 - slug: zephyr
-  ref: claude/screenshots-e2c6fd
 - slug: horizontal
-  ref: claude/screenshots-b3d0f5
 - slug: stairstep
-  ref: claude/screenshots-51606f
 - slug: geomagnetic
-  ref: claude/screenshots-a2439d
 - slug: dexef
-  ref: claude/screenshots-dab44a
 - slug: highdef
   repo: hidef
-  ref: claude/screenshots-e7b056
 - slug: cendatur
-  ref: claude/screenshots-d18011
 - slug: samundra
-  ref: claude/screenshots-18be22
 - slug: profiler
-  ref: claude/screenshots-712cb0
 - slug: sangam
-  ref: claude/screenshots-38b6f5
 - slug: tula
-  ref: claude/screenshots-9adcbe
 - slug: wye
-  ref: screenshots
 - slug: dimensional
-  ref: claude/screenshots-922747
