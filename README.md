@@ -62,6 +62,17 @@ repository are absolute GitHub URLs. Site-only HTML, CSS or JavaScript goes in
 where it belongs. The home page, privacy and snapscan pages have no app
 repository and are written here.
 
+An app's entry can also copy files from its repository into its folder, and
+build them first: Calcium's live demo is its engine compiled to WebAssembly,
+with three scripts. The script builds it in an export of the repository at the
+same commit, in `~/Library/Caches/twargeweb-harvest` (`--cache` to change),
+where cargo keeps its work between builds; it builds again only for a new
+commit. That needs Rust and its WebAssembly target:
+
+    rustup target add wasm32-unknown-unknown
+
+`--dry-run` doesn't build. Commit the built files with the page.
+
 ## License
 
 Copyright 2026 Twarge LLC. Licensed under the Apache License, Version 2.0; see

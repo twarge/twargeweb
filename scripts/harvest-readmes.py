@@ -19,8 +19,16 @@ from the app's repository at a git ref, and writes source/<slug>/index.md:
 The README convention is the reverse of this. The repository is the app's
 `repo` in readmes.yml, or its slug, looked up in the folder that holds
 twargeweb's own checkout (or in --repos). The ref is `--ref` if given,
-otherwise the app's `ref`, otherwise `main`. The script reads committed files only (never a working tree), and it
-never writes to an app's repository.
+otherwise the app's `ref`, otherwise `main`. The script reads committed files
+only (never a working tree), and it never writes to an app's repository.
+
+An app can also ship files built from its repository, as Calcium ships its
+WebAssembly demo. In readmes.yml, `files` maps paths in the repository to
+paths in source/<slug>/, and `build`, if there is one, is a shell command that
+makes them first. It runs in an export of the repository at the same commit
+(git archive, so no checkout is touched) in a cache folder (--cache), where
+cargo's target/ folder is kept between builds; a build is skipped when the
+commit and the command are those of the last one. --dry-run does not build.
 
 Screenshots in source/<slug>/ that the new page no longer uses are deleted;
 the app icons (icon.avif, icon-dark.avif) and anything that is not an AVIF are
@@ -29,9 +37,12 @@ the reason is printed, the other apps go ahead, and the exit status is 1.
 --dry-run says what would change and writes nothing.
 """
 import argparse
+import os
 import re
+import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,26 +56,54 @@ class HarvestError(Exception):
 
 # --- source/_data/readmes.yml -----------------------------------------------
 
+KEYS = {"slug": str, "repo": str, "ref": str, "build": str, "files": dict}
+
+
+def scalar(value, where: str) -> str:
+    value = (value or "").strip()
+    if value and value[0] in "\"'":
+        if len(value) < 2 or value[-1] != value[0]:
+            raise HarvestError(f"{where}: unbalanced quotes")
+        return value[1:-1]
+    return re.sub(r"\s+#.*$", "", value)
+
+
 def read_apps(path: Path) -> list:
-    """Reads readmes.yml, a flat YAML list of maps with one-line values: all
-    the YAML it uses, so the script needs nothing beyond the standard library."""
-    apps = []
+    """Reads readmes.yml: a YAML list of maps whose values are one-line strings
+    or, for a key with nothing after its colon, one level of `key: value` lines
+    indented under it. That is all the YAML it uses, so the script needs
+    nothing beyond the standard library."""
+    apps, nested, column = [], None, 0
     for number, line in enumerate(path.read_text().splitlines(), 1):
+        where = f"{path}:{number}"
         if not line.strip() or line.lstrip().startswith("#"):
             continue
+        if nested is not None and len(line) - len(line.lstrip(" ")) > column:
+            match = re.match(r"^ +([^\s#\"'][^:]*?): +(\S.*)$", line)
+            if not match:
+                raise HarvestError(f"{where}: not a `key: value` line: {line!r}")
+            nested[match.group(1)] = scalar(match.group(2), where)
+            continue
+        nested = None
         match = re.match(r"^(- +| +)([A-Za-z_][\w-]*):(?: +(.*))?$", line)
-        if not match or (match.group(1).startswith(" ") and not apps):
-            raise HarvestError(f"{path}:{number}: not the flat list this script reads: {line!r}")
-        value = (match.group(3) or "").strip()
-        if value[:1] in "\"'":
-            if len(value) < 2 or value[-1] != value[0]:
-                raise HarvestError(f"{path}:{number}: unbalanced quotes: {line!r}")
-            value = value[1:-1]
-        else:
-            value = re.sub(r"\s+#.*$", "", value)
+        if not match or (match.group(1).startswith(" ")
+                         and (not apps or len(match.group(1)) != column)):
+            raise HarvestError(f"{where}: not the list this script reads: {line!r}")
         if match.group(1).startswith("-"):
             apps.append({})
-        apps[-1][match.group(2)] = value
+            column = len(match.group(1))
+        key, value = match.group(2), scalar(match.group(3), where)
+        if key not in KEYS:
+            raise HarvestError(f"{where}: unknown key {key!r} (known: {', '.join(KEYS)})")
+        if (KEYS[key] is dict) != (not value):
+            raise HarvestError(f"{where}: {key} takes "
+                               + ("indented lines of `key: value`" if KEYS[key] is dict else "a value"))
+        apps[-1][key] = nested = {} if KEYS[key] is dict else None
+        if value:
+            apps[-1][key] = value
+    for app in apps:
+        if "slug" not in app:
+            raise HarvestError(f"{path}: every app needs a slug")
     return apps
 
 
@@ -90,6 +129,74 @@ class Snapshot:
         if result.returncode:
             raise FileNotFoundError(path)
         return result.stdout
+
+    def export(self, folder: Path):
+        """Writes the commit's files into folder, emptied first but for its
+        target/ folder, where cargo keeps what it has built."""
+        folder.mkdir(parents=True, exist_ok=True)
+        for item in folder.iterdir():
+            if item.name == "target":
+                continue
+            if item.is_dir() and not item.is_symlink():
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+        archive = subprocess.Popen(["git", "-C", str(self.repo), "archive", self.commit],
+                                   stdout=subprocess.PIPE)
+        tar = subprocess.run(["tar", "-x", "-f", "-", "-C", str(folder)],
+                             stdin=archive.stdout, capture_output=True)
+        archive.stdout.close()
+        if archive.wait() or tar.returncode:
+            raise HarvestError(f"could not export {self.repo.name} at {self.commit[:7]}: "
+                               + tar.stderr.decode().strip())
+
+
+# --- Files built from the repository -------------------------------------------
+
+def built_files(app: dict, snapshot: Snapshot, cache: Path, dry_run: bool) -> tuple:
+    """Returns the app's `files` ({path in source/<slug>/: bytes}, or None on a
+    dry run that would build) and lines for the report."""
+    files = app.get("files") or {}
+    for target in files.values():
+        if (not re.fullmatch(r"(?:[\w-][\w.-]*/)*[\w-][\w.-]*", target)
+                or target == "index.md" or target in ICONS):
+            raise HarvestError(f"files: {target!r} is not a path this script may write in "
+                               f"source/{app['slug']}/")
+    if not files:
+        return {}, []
+    if "build" not in app:
+        try:
+            return {target: snapshot.read(source) for source, target in files.items()}, []
+        except FileNotFoundError as missing:
+            raise HarvestError(f"files: {missing} is not in the repository")
+    if dry_run:
+        return None, [f"would build at {snapshot.commit[:7]}: {app['build']}"]
+
+    folder, stamp = cache / app["slug"], cache / f"{app['slug']}.built"
+    record = f"{snapshot.commit}\n{app['build']}\n"
+    if stamp.exists() and stamp.read_text() == record and all(
+            (folder / source).is_file() for source in files):
+        done = f"built before from {snapshot.commit[:7]}"
+    else:
+        if stamp.exists():
+            stamp.unlink()
+        snapshot.export(folder)
+        print(f"{app['slug']}: building {snapshot.repo.name} at {snapshot.commit[:7]}: "
+              f"{app['build']}", file=sys.stderr, flush=True)
+        started = time.monotonic()
+        result = subprocess.run(["/bin/sh", "-c", app["build"]], cwd=folder, stdout=sys.stderr,
+                                env=dict(os.environ, CARGO_TARGET_DIR=str(folder / "target")))
+        if result.returncode:
+            raise HarvestError(f"the build failed (exit status {result.returncode})")
+        stamp.write_text(record)
+        done = f"built from {snapshot.commit[:7]} in {time.monotonic() - started:.0f} s"
+    output = {}
+    for source, target in files.items():
+        if not (folder / source).is_file():
+            raise HarvestError(f"files: {source} is not there after the build")
+        output[target] = (folder / source).read_bytes()
+    sizes = ", ".join(f"{target} {len(data):,} bytes" for target, data in output.items())
+    return output, [f"{done}: {sizes}"]
 
 
 # --- README to page --------------------------------------------------------------
@@ -202,7 +309,8 @@ def front_matter(title: str, snapshot: Snapshot) -> str:
 
 # --- One app -----------------------------------------------------------------
 
-def harvest(app: dict, repos: Path, source: Path, ref_override, dry_run: bool) -> list:
+def harvest(app: dict, repos: Path, source: Path, cache: Path, ref_override,
+            dry_run: bool) -> list:
     slug = app["slug"]
     snapshot = Snapshot(repos / app.get("repo", slug), ref_override or app.get("ref") or "main")
     try:
@@ -219,9 +327,13 @@ def harvest(app: dict, repos: Path, source: Path, ref_override, dry_run: bool) -
             files[name] = snapshot.read(SCREENSHOTS + name)
         except FileNotFoundError:
             raise HarvestError(f"the README uses {SCREENSHOTS}{name}, which is missing")
+    built, report = built_files(app, snapshot, cache, dry_run)
+    clash = set(built or {}) & set(files)
+    if clash:
+        raise HarvestError(f"files: {', '.join(sorted(clash))} is also a screenshot")
+    files.update(built or {})
 
     folder = source / slug
-    report = []
     index = folder / "index.md"
     if not index.exists() or index.read_text() != page:
         report.append(("would write " if dry_run else "wrote ") + str(index.relative_to(source.parent)))
@@ -243,7 +355,13 @@ def harvest(app: dict, repos: Path, source: Path, ref_override, dry_run: bool) -
                 if not dry_run:
                     stale.unlink()
     return [f"{slug}: README.md at {snapshot.ref} ({snapshot.commit[:7]}), "
-            f"{len(files)} screenshots"] + ["  " + line for line in report]
+            f"{len(screenshots)} screenshots"] + ["  " + line for line in report]
+
+
+def default_cache() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Caches" / "twargeweb-harvest"
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "twargeweb-harvest"
 
 
 def default_repos() -> Path:
@@ -263,13 +381,15 @@ def main() -> int:
                         "(default: the one holding twargeweb)")
     parser.add_argument("--source", type=Path, default=ROOT / "source",
                         help="the site's source folder (default: source/)")
-    parser.add_argument("--dry-run", action="store_true", help="say what would change; write nothing")
+    parser.add_argument("--cache", type=Path, default=default_cache(),
+                        help="where apps with a `build` are exported and built "
+                        "(default: %(default)s)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="say what would change; build and write nothing")
     args = parser.parse_args()
 
     try:
         apps = read_apps(args.source / "_data" / "readmes.yml")
-        if any("slug" not in app for app in apps):
-            raise HarvestError("every app in readmes.yml needs a slug")
     except (HarvestError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -285,7 +405,8 @@ def main() -> int:
         if args.apps and app["slug"] not in args.apps:
             continue
         try:
-            print("\n".join(harvest(app, repos, args.source, args.ref, args.dry_run)))
+            print("\n".join(harvest(app, repos, args.source, args.cache.expanduser(),
+                                     args.ref, args.dry_run)), flush=True)
         except HarvestError as error:
             failed = True
             print(f"{app['slug']}: not harvested: {error}", file=sys.stderr)
