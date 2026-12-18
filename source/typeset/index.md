@@ -1,5 +1,5 @@
 ---
-# Made by scripts/harvest-readmes.py from README.md in typeset at origin/main (9f50c89). Change the README, not this page.
+# Made by scripts/harvest-readmes.py from README.md in typeset at main (4e4a091). Change the README, not this page.
 layout: default.liquid
 title: Typeset
 ---

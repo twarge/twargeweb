@@ -1,5 +1,5 @@
 ---
-# Made by scripts/harvest-readmes.py from README.md in wye at main (b496633). Change the README, not this page.
+# Made by scripts/harvest-readmes.py from README.md in wye at main (763eb2d). Change the README, not this page.
 layout: default.liquid
 title: Wye
 ---

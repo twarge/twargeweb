@@ -1,5 +1,5 @@
 ---
-# Made by scripts/harvest-readmes.py from README.md in sangam at main (44ea2ae). Change the README, not this page.
+# Made by scripts/harvest-readmes.py from README.md in sangam at main (8d254bd). Change the README, not this page.
 layout: default.liquid
 title: Sangam
 ---
