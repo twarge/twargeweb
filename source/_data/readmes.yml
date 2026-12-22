@@ -4,9 +4,10 @@
 # (main if there is no ref). Drop a ref once its branch is merged into main.
 #
 # `files` copies more of the repository into source/<slug>/, from the same
-# commit: each line is a path in the repository, then the name to give it.
-# `build` is a shell command that makes some of them first, run in an export
-# of that commit.
+# commit: each line is a path in the repository, then the name to give it. A
+# folder that is built can be named whole, with a slash after both; ./ is
+# source/<slug>/ itself. `build` is a shell command that makes some of them
+# first, run in an export of that commit.
 - slug: typeset
 - slug: calcium
   # The live demo on the page: the engine as WebAssembly, and its scripts.
@@ -31,3 +32,9 @@
 - slug: tula
 - slug: wye
 - slug: dimensional
+  # The live models on the page and the documentation of Cadmium: the engine as
+  # WebAssembly, and cadmium/ and live/. Made on a Mac, with what Web/tools.sh
+  # in its repository fetches.
+  build: Web/build.sh && python3 -I Web/make-guide.py
+  files:
+    Web/dist/site/: ./

@@ -3,3 +3,6 @@ docs/
 public
 __pycache__
 .claude/worktrees/
+# Built from Dimensional's repository each time the site is published.
+/source/dimensional/cadmium/
+/source/dimensional/live/

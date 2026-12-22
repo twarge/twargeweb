@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds each app's page from the README.md in the app's own repository.
 
-    scripts/harvest-readmes.py [app ...] [--ref REF] [--repos DIR] [--dry-run]
+    scripts/harvest-readmes.py [app ...] [--ref REF] [--repos DIR] [--clone URL]
+                               [--dry-run | --to-build]
 
 Each app's README.md is its page on twarge.com. For every app in
 source/_data/readmes.yml, this script reads README.md and the files it uses
@@ -20,15 +21,21 @@ The README convention is the reverse of this. The repository is the app's
 `repo` in readmes.yml, or its slug, looked up in the folder that holds
 twargeweb's own checkout (or in --repos). The ref is `--ref` if given,
 otherwise the app's `ref`, otherwise `main`. The script reads committed files
-only (never a working tree), and it never writes to an app's repository.
+only (never a working tree), and it never writes to an app's repository. With
+--clone, a repository that is not in that folder is first cloned into it from
+URL/<repo>, without its history: that is how the site's workflow on GitHub
+(.github/workflows/publish.yml) has them.
 
 An app can also ship files built from its repository, as Calcium ships its
 WebAssembly demo. In readmes.yml, `files` maps paths in the repository to
 paths in source/<slug>/, and `build`, if there is one, is a shell command that
-makes them first. It runs in an export of the repository at the same commit
-(git archive, so no checkout is touched) in a cache folder (--cache), where
-cargo's target/ folder is kept between builds; a build is skipped when the
-commit and the command are those of the last one. --dry-run does not build.
+makes them first. A built folder can be named whole, with a slash after it and
+after where it goes (`./` for source/<slug>/ itself). The command runs in an
+export of the repository at the same commit (git archive, so no checkout is
+touched) in a cache folder (--cache), where cargo's target/ folder is kept
+between builds. What it made is kept there too, in <slug>.files, and it is not
+run again while the commit and the entry in readmes.yml are the same. --dry-run
+does not build, and --to-build says only which apps would be built.
 
 Screenshots in source/<slug>/ that the new page no longer uses are deleted;
 the app icons (icon.avif, icon-dark.avif) and anything that is not an AVIF are
@@ -37,6 +44,7 @@ the reason is printed, the other apps go ahead, and the exit status is 1.
 --dry-run says what would change and writes nothing.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -153,15 +161,73 @@ class Snapshot:
 
 # --- Files built from the repository -------------------------------------------
 
+def check_target(target: str, slug: str):
+    if (not re.fullmatch(r"(?:[\w-][\w.-]*/)*[\w-][\w.-]*", target)
+            or target == "index.md" or target in ICONS):
+        raise HarvestError(f"files: {target!r} is not a path this script may write in "
+                           f"source/{slug}/")
+
+
+def files_below(folder: Path) -> dict:
+    """The files in a folder and the folders in it, by their paths there."""
+    return {path.relative_to(folder).as_posix(): path
+            for path in sorted(folder.rglob("*")) if path.is_file()}
+
+
+def build_record(app: dict, snapshot: Snapshot) -> str:
+    """What a build was made from: while this is the same, so is the build."""
+    return f"{snapshot.commit}\n{app['build']}\n{json.dumps(app['files'])}\n"
+
+
+def is_built(app: dict, snapshot: Snapshot, cache: Path) -> bool:
+    stamp = cache / f"{app['slug']}.built"
+    return (stamp.exists() and stamp.read_text() == build_record(app, snapshot)
+            and (cache / f"{app['slug']}.files").is_dir())
+
+
+def build(app: dict, snapshot: Snapshot, cache: Path) -> None:
+    """Builds the app's `files` and keeps them in the cache, in <slug>.files."""
+    folder, kept, stamp = (cache / f"{app['slug']}{end}" for end in ("", ".files", ".built"))
+    if stamp.exists():
+        stamp.unlink()
+    snapshot.export(folder)
+    print(f"{app['slug']}: building {snapshot.repo.name} at {snapshot.commit[:7]}: "
+          f"{app['build']}", file=sys.stderr, flush=True)
+    result = subprocess.run(["/bin/sh", "-c", app["build"]], cwd=folder, stdout=sys.stderr,
+                            env=dict(os.environ, CARGO_TARGET_DIR=str(folder / "target")))
+    if result.returncode:
+        raise HarvestError(f"the build failed (exit status {result.returncode})")
+    made = {}
+    for source, target in app["files"].items():
+        if source.endswith("/"):
+            below = files_below(folder / source)
+            if not below:
+                raise HarvestError(f"files: {source} has nothing in it after the build")
+            made.update({("" if target == "./" else target) + name: path
+                         for name, path in below.items()})
+        elif (folder / source).is_file():
+            made[target] = folder / source
+        else:
+            raise HarvestError(f"files: {source} is not there after the build")
+    if kept.exists():
+        shutil.rmtree(kept)
+    for target, path in made.items():
+        check_target(target, app["slug"])
+        (kept / target).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, kept / target)
+    stamp.write_text(build_record(app, snapshot))
+
+
 def built_files(app: dict, snapshot: Snapshot, cache: Path, dry_run: bool) -> tuple:
     """Returns the app's `files` ({path in source/<slug>/: bytes}, or None on a
     dry run that would build) and lines for the report."""
     files = app.get("files") or {}
-    for target in files.values():
-        if (not re.fullmatch(r"(?:[\w-][\w.-]*/)*[\w-][\w.-]*", target)
-                or target == "index.md" or target in ICONS):
-            raise HarvestError(f"files: {target!r} is not a path this script may write in "
-                               f"source/{app['slug']}/")
+    for source, target in files.items():
+        if source.endswith("/") != target.endswith("/") or (source.endswith("/") and "build" not in app):
+            raise HarvestError(f"files: {source}: {target}: only a folder that is built can be "
+                               "named whole, with a slash after both")
+        if target != "./":
+            check_target(target.rstrip("/"), app["slug"])
     if not files:
         return {}, []
     if "build" not in app:
@@ -169,34 +235,17 @@ def built_files(app: dict, snapshot: Snapshot, cache: Path, dry_run: bool) -> tu
             return {target: snapshot.read(source) for source, target in files.items()}, []
         except FileNotFoundError as missing:
             raise HarvestError(f"files: {missing} is not in the repository")
-    if dry_run:
-        return None, [f"would build at {snapshot.commit[:7]}: {app['build']}"]
-
-    folder, stamp = cache / app["slug"], cache / f"{app['slug']}.built"
-    record = f"{snapshot.commit}\n{app['build']}\n"
-    if stamp.exists() and stamp.read_text() == record and all(
-            (folder / source).is_file() for source in files):
+    if is_built(app, snapshot, cache):
         done = f"built before from {snapshot.commit[:7]}"
+    elif dry_run:
+        return None, [f"would build at {snapshot.commit[:7]}: {app['build']}"]
     else:
-        if stamp.exists():
-            stamp.unlink()
-        snapshot.export(folder)
-        print(f"{app['slug']}: building {snapshot.repo.name} at {snapshot.commit[:7]}: "
-              f"{app['build']}", file=sys.stderr, flush=True)
         started = time.monotonic()
-        result = subprocess.run(["/bin/sh", "-c", app["build"]], cwd=folder, stdout=sys.stderr,
-                                env=dict(os.environ, CARGO_TARGET_DIR=str(folder / "target")))
-        if result.returncode:
-            raise HarvestError(f"the build failed (exit status {result.returncode})")
-        stamp.write_text(record)
+        build(app, snapshot, cache)
         done = f"built from {snapshot.commit[:7]} in {time.monotonic() - started:.0f} s"
-    output = {}
-    for source, target in files.items():
-        if not (folder / source).is_file():
-            raise HarvestError(f"files: {source} is not there after the build")
-        output[target] = (folder / source).read_bytes()
-    sizes = ", ".join(f"{target} {len(data):,} bytes" for target, data in output.items())
-    return output, [f"{done}: {sizes}"]
+    output = {name: path.read_bytes()
+              for name, path in files_below(cache / f"{app['slug']}.files").items()}
+    return output, [f"{done}: {len(output)} files, {sum(map(len, output.values())):,} bytes"]
 
 
 # --- README to page --------------------------------------------------------------
@@ -309,10 +358,22 @@ def front_matter(title: str, snapshot: Snapshot) -> str:
 
 # --- One app -----------------------------------------------------------------
 
-def harvest(app: dict, repos: Path, source: Path, cache: Path, ref_override,
-            dry_run: bool) -> list:
+def snapshot_of(app: dict, repos: Path, clone_from, ref_override) -> Snapshot:
+    """The app's repository at its ref, cloned first if there is no copy and
+    `clone_from` says where from."""
+    name, ref = app.get("repo", app["slug"]), ref_override or app.get("ref") or "main"
+    if clone_from and not (repos / name).exists():
+        result = subprocess.run(["git", "clone", "--quiet", "--depth", "1", "--no-checkout",
+                                 "--branch", ref, f"{clone_from.rstrip('/')}/{name}",
+                                 str(repos / name)], capture_output=True, text=True,
+                                env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        if result.returncode:
+            raise HarvestError(f"could not clone {name} at {ref}: {result.stderr.strip()}")
+    return Snapshot(repos / name, ref)
+
+
+def harvest(app: dict, snapshot: Snapshot, source: Path, cache: Path, dry_run: bool) -> list:
     slug = app["slug"]
-    snapshot = Snapshot(repos / app.get("repo", slug), ref_override or app.get("ref") or "main")
     try:
         readme = snapshot.read("README.md").decode()
     except FileNotFoundError:
@@ -346,6 +407,7 @@ def harvest(app: dict, repos: Path, source: Path, cache: Path, ref_override,
             verb = "updated" if target.exists() else "added"
             report.append(f"{'would have ' + verb if dry_run else verb} {name}")
             if not dry_run:
+                target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
     if folder.exists():
         for stale in sorted(folder.glob("*.avif")):
@@ -379,13 +441,18 @@ def main() -> int:
                         "instead of each app's `ref` in readmes.yml or main")
     parser.add_argument("--repos", type=Path, help="the folder holding the app repositories "
                         "(default: the one holding twargeweb)")
+    parser.add_argument("--clone", metavar="URL", help="where to clone a repository from that "
+                        "is not in that folder: URL/<repo>")
     parser.add_argument("--source", type=Path, default=ROOT / "source",
                         help="the site's source folder (default: source/)")
     parser.add_argument("--cache", type=Path, default=default_cache(),
                         help="where apps with a `build` are exported and built "
                         "(default: %(default)s)")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="say what would change; build and write nothing")
+    only = parser.add_mutually_exclusive_group()
+    only.add_argument("--dry-run", action="store_true",
+                      help="say what would change; build and write nothing")
+    only.add_argument("--to-build", action="store_true",
+                      help="print the slugs of the apps that would be built, and nothing else")
     args = parser.parse_args()
 
     try:
@@ -400,13 +467,18 @@ def main() -> int:
         return 1
     repos = (args.repos or default_repos()).expanduser().resolve()
 
+    cache = args.cache.expanduser()
     failed = False
     for app in apps:
         if args.apps and app["slug"] not in args.apps:
             continue
         try:
-            print("\n".join(harvest(app, repos, args.source, args.cache.expanduser(),
-                                     args.ref, args.dry_run)), flush=True)
+            snapshot = snapshot_of(app, repos, args.clone, args.ref)
+            if args.to_build:
+                if "build" in app and "files" in app and not is_built(app, snapshot, cache):
+                    print(app["slug"], flush=True)
+                continue
+            print("\n".join(harvest(app, snapshot, args.source, cache, args.dry_run)), flush=True)
         except HarvestError as error:
             failed = True
             print(f"{app['slug']}: not harvested: {error}", file=sys.stderr)

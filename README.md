@@ -57,7 +57,15 @@ anti-aliased edge is taken (10% by default).
 
 An app's page is its repository's `README.md`. For an app listed in
 `source/_data/readmes.yml`, change the README rather than
-`source/<app>/index.md`, then run
+`source/<app>/index.md`. The site is published by
+`.github/workflows/publish.yml`, which makes every such page afresh from the
+apps' repositories on GitHub each time: on a push to `main` here, every night,
+and by *Run workflow* in the Actions tab, which is how to publish a change to
+an app at once. If an app's page or its build fails, nothing is published and
+the site stays as it was. There is nothing to commit here for a change to an
+app.
+
+To see the pages on your own Mac, run
 
     scripts/harvest-readmes.py
 
@@ -65,8 +73,9 @@ It reads each README at the app's `ref` in readmes.yml (`main` if there is
 none), from the repositories in the folder that holds this one, and writes
 `source/<app>/index.md` and the screenshots the page uses. Name apps to harvest
 only those; add `--ref` to read another branch everywhere, or `--dry-run` to see
-what would change. Commit what it writes: the site is built on GitHub, which
-has no copy of the app repositories.
+what would change, and then build the site with `cobalt serve`. The copies of
+the pages that are committed here are what a pull request is checked with. They
+need committing again only when they have become too old for that.
 
 A README opens with `# <App name>` and has no front matter or Liquid: the
 script adds them, and the app icon. Screenshots are in `docs/screenshots/`, as
@@ -79,14 +88,22 @@ repository and are written here.
 
 An app's entry can also copy files from its repository into its folder, and
 build them first: Calcium's live demo is its engine compiled to WebAssembly,
-with three scripts. The script builds it in an export of the repository at the
-same commit, in `~/Library/Caches/twargeweb-harvest` (`--cache` to change),
-where cargo keeps its work between builds; it builds again only for a new
-commit. That needs Rust and its WebAssembly target:
+with three scripts, and Dimensional's documentation of Cadmium is a folder of
+pages with an engine of their own. The script builds in an export of the
+repository at the same commit, in `~/Library/Caches/twargeweb-harvest`
+(`--cache` to change), where cargo keeps its work between builds; it builds
+again only for a new commit or a changed entry. `--dry-run` doesn't build.
+Calcium's needs Rust and its WebAssembly target:
 
     rustup target add wasm32-unknown-unknown
 
-`--dry-run` doesn't build. Commit the built files with the page.
+Dimensional's needs a Mac and a Swift toolchain besides, which `Web/tools.sh`
+in its repository downloads (1.7 GB, and 5 GB unpacked). Without it, that app is reported as not
+harvested and the others go ahead. What it builds is not committed here.
+
+The repositories the workflow clones must be public. GitHub stops the nightly
+run of a repository that has had no commits for 60 days, and says so by email;
+the Actions tab starts it again.
 
 ## License
 

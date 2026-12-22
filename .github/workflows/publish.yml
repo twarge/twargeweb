@@ -1,5 +1,13 @@
 name: Publish GitHub Pages
 
+# Three jobs: harvest makes the app pages from the apps' own repositories (README.md here says how), build makes the
+# site, deploy puts it up. A push to an app's repository does not start this: its page follows in the nightly run, or
+# at once by Run workflow in the Actions tab.
+#
+# If an app cannot be harvested, nothing is deployed and the site stays as it is.
+#
+# A pull request has no harvest. It builds the site with the app pages last committed here, to check the rest.
+
 on:
   push:
     branches:
@@ -7,21 +15,101 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *"
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  harvest:
+    if: github.event_name != 'pull_request'
+    # Dimensional's pages are made with JavaScriptCore's command line, which only macOS has.
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # What the builds of earlier runs made, so that only an app that has changed is built again.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/Library/Caches/twargeweb-harvest/*.built
+            ~/Library/Caches/twargeweb-harvest/*.files
+          key: harvest-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: harvest-
+
+      - name: Clone the apps, and see which to build
+        id: apps
+        run: |
+          to_build=$(scripts/harvest-readmes.py --repos "$RUNNER_TEMP/apps" --clone https://github.com/twarge --to-build | xargs)
+          echo "To build: ${to_build:-none}"
+          echo "to-build=$to_build" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust's WebAssembly target
+        if: steps.apps.outputs.to-build != ''
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Fetch what Dimensional's engine is built with
+        if: contains(steps.apps.outputs.to-build, 'dimensional')
+        run: |
+          git -C "$RUNNER_TEMP/apps/dimensional" checkout --quiet
+          "$RUNNER_TEMP/apps/dimensional/Web/tools.sh"
+
+      - name: Harvest
+        run: scripts/harvest-readmes.py --repos "$RUNNER_TEMP/apps"
+
+      # Even when another app failed, so that a build that worked is not made again.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() && steps.apps.outputs.to-build != '' }}
+        with:
+          path: |
+            ~/Library/Caches/twargeweb-harvest/*.built
+            ~/Library/Caches/twargeweb-harvest/*.files
+          key: harvest-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: source
+          include-hidden-files: true
+          retention-days: 7
+
+  build:
+    needs: harvest
+    # The harvest is skipped for a pull request, and must have worked for anything else.
+    if: ${{ !cancelled() && (needs.harvest.result == 'success' || github.event_name == 'pull_request') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Remove the committed pages
+        if: needs.harvest.result == 'success'
+        run: rm -rf source
+
+      - name: Take the harvested pages
+        if: needs.harvest.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: source
+          path: source
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
@@ -48,9 +136,12 @@ jobs:
           include-hidden-files: true
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
