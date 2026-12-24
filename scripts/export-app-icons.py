@@ -38,6 +38,7 @@ ICONS = {
     "cendatur": "cendatur/Support/AppIcon.icon",
     "dexef": "dexef/DeXeF/AppIcon.icon",
     "dimensional": "dimensional/Resources/AppIcon.icon",
+    "filgruvan": "filgruvan/mac/Support/AppIcon.icon",
     "geomagnetic": "geomagnetic/Resources/AppIcon.icon",
     "highdef": "hidef/Resources/AppIcon.icon",
     "horizontal": "horizontal/App/Resources/AppIcon.icon",

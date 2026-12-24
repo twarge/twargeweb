@@ -13,7 +13,8 @@ away first, so the canvas margin meets the device itself rather than a box
 around it. Pass --keep-surround to leave it.
 
 The platform comes from the file or folder name: "watch", "iPhoneDuo" (or
-"iPhone-Duo", "iPhone Duo"), "iPhone", "iPad", or "macOS".
+"iPhone-Duo", "iPhone Duo"), "iPhone", "iPad", or "macOS". Pictures of a web
+page, with "Web" in the name, are left out.
 
 Only the work that is actually needed runs: a screenshot whose generated PNG is
 already newer than its source is left untouched, so a second run over an
@@ -123,11 +124,17 @@ def is_app_icon(path: Path) -> bool:
     return path.stem.lower() in {"icon", "icon-dark"}
 
 
+def is_web_page(path: Path) -> bool:
+    """A picture of an app's web interface (Filgruvan-Web-dark.avif), which has no place in the store."""
+    return "Web" in path.stem.split("-")
+
+
 def screenshot_sources(input_dir: Path) -> list[Path]:
     return sorted(
         path
         for path in input_dir.glob("*/*")
         if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS and not is_app_icon(path)
+        and not is_web_page(path)
     )
 
 
