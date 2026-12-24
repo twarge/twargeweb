@@ -4,7 +4,7 @@
     scripts/harvest-readmes.py [app ...] [--ref REF] [--repos DIR] [--clone URL]
                                [--dry-run | --to-build]
 
-Each app's README.md is its page on twarge.com. For every app in
+Each app's README.md (or readme.md) is its page on twarge.com. For every app in
 source/_data/readmes.yml, this script reads README.md and the files it uses
 from the app's repository at a git ref, and writes source/<slug>/index.md:
 
@@ -137,6 +137,14 @@ class Snapshot:
         if result.returncode:
             raise FileNotFoundError(path)
         return result.stdout
+
+    def readme(self) -> str:
+        """The name of the repository's README, which may be in lowercase."""
+        names = self._git("ls-tree", "--name-only", self.commit).stdout.decode().splitlines()
+        found = [name for name in names if name.lower() == "readme.md"]
+        if not found:
+            raise HarvestError("there is no README.md")
+        return found[0]
 
     def export(self, folder: Path):
         """Writes the commit's files into folder, emptied first but for its
@@ -349,7 +357,7 @@ def yaml_string(value: str) -> str:
 
 def front_matter(title: str, snapshot: Snapshot) -> str:
     return ("---\n"
-            f"# Made by scripts/harvest-readmes.py from README.md in {snapshot.repo.name} at "
+            f"# Made by scripts/harvest-readmes.py from {snapshot.readme()} in {snapshot.repo.name} at "
             f"{snapshot.ref} ({snapshot.commit[:7]}). Change the README, not this page.\n"
             "layout: default.liquid\n"
             f"title: {yaml_string(title)}\n"
@@ -374,11 +382,7 @@ def snapshot_of(app: dict, repos: Path, clone_from, ref_override) -> Snapshot:
 
 def harvest(app: dict, snapshot: Snapshot, source: Path, cache: Path, dry_run: bool) -> list:
     slug = app["slug"]
-    try:
-        readme = snapshot.read("README.md").decode()
-    except FileNotFoundError:
-        raise HarvestError("there is no README.md")
-
+    readme = snapshot.read(snapshot.readme()).decode()
     page, screenshots, title = convert(readme, slug, lambda p: snapshot.read(p).decode())
     page = front_matter(title, snapshot) + page
 
@@ -416,7 +420,7 @@ def harvest(app: dict, snapshot: Snapshot, source: Path, cache: Path, dry_run: b
                               "which the page no longer uses")
                 if not dry_run:
                     stale.unlink()
-    return [f"{slug}: README.md at {snapshot.ref} ({snapshot.commit[:7]}), "
+    return [f"{slug}: {snapshot.readme()} at {snapshot.ref} ({snapshot.commit[:7]}), "
             f"{len(screenshots)} screenshots"] + ["  " + line for line in report]
 
 
