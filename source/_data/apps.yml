@@ -40,6 +40,9 @@
 - slug: tula
   name: Tula
   about: ERPNext client
+- slug: filgruvan
+  name: Filgruvan
+  about: File sync
 - slug: wye
   name: Wye
   about: Git client
